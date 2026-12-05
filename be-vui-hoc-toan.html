@@ -1427,6 +1427,14 @@
                 conn.on('data', (msg) => {
                     if (!msg || !msg.type) return;
                     if (msg.type === 'WHO_ARE_YOU') {
+                        if (msg.senderPeerId && msg.profile && rq.active) {
+                            rq.waitingPeers[msg.senderPeerId] = {
+                                peerId: msg.senderPeerId,
+                                profile: msg.profile,
+                                topic: msg.topic || 'mixed'
+                            };
+                            renderWaitingPlayersUI();
+                        }
                         conn.send({
                             type: 'LOBBY_PRESENCE',
                             slotIdx: rq.mySlotIdx,
@@ -1444,10 +1452,17 @@
             });
 
             peer.on('error', (err) => {
-                try { peer.destroy(); } catch (e) {}
-                if (err.type === 'unavailable-id') {
+                if (err.type === 'peer-unavailable') {
+                    // Ô sảnh chờ đang trống khi quét tìm bạn -> bỏ qua bình thường, không hủy kết nối
+                    return;
+                }
+                if (err.type === 'unavailable-id' && !rq.myPeer) {
+                    try { peer.destroy(); } catch (e) {}
                     tryClaimLobbySlot(slotIdx + 1);
-                } else {
+                    return;
+                }
+                if (!rq.myPeer) {
+                    try { peer.destroy(); } catch (e) {}
                     document.getElementById('randomLobbyStatusText').textContent = `⚠️ Lỗi mạng (${err.type}). Thử lại sau nhé!`;
                 }
             });
@@ -1459,12 +1474,20 @@
             rq.waitingPeers = {};
             renderWaitingPlayersUI();
 
+            const myLobbyId = myOwnIdx >= 0 ? (LOBBY_SLOT_PREFIX + myOwnIdx) : null;
+            const myTopic = document.getElementById('onlineTopicSelect').value;
+
             for (let i = 0; i < LOBBY_MAX_SLOTS; i++) {
                 if (i === myOwnIdx) continue;
                 const targetId = LOBBY_SLOT_PREFIX + i;
                 const conn = rq.myPeer.connect(targetId, { reliable: true });
                 conn.on('open', () => {
-                    conn.send({ type: 'WHO_ARE_YOU' });
+                    conn.send({
+                        type: 'WHO_ARE_YOU',
+                        senderPeerId: myLobbyId,
+                        profile: battleState.myProfile,
+                        topic: myTopic
+                    });
                 });
                 conn.on('data', (msg) => {
                     if (msg && msg.type === 'LOBBY_PRESENCE' && msg.profile) {
@@ -1474,7 +1497,9 @@
                             topic: msg.topic || 'mixed'
                         };
                         renderWaitingPlayersUI();
-                        try { conn.close(); } catch (e) {}
+                        setTimeout(() => {
+                            try { conn.close(); } catch (e) {}
+                        }, 150);
                     }
                 });
             }
