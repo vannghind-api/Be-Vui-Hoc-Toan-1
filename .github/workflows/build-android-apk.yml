@@ -1,0 +1,173 @@
+name: Build Android APK - Be Vui Hoc Toan Lop 1
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 1. Tai ma nguon tu Repository
+        uses: actions/checkout@v4
+
+      - name: 2. Cai dat Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 3. Cai dat Java JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: 4. Tao cau hinh Capacitor va Tu dong tim file HTML
+        run: |
+          cat << 'EOF' > package.json
+          {
+            "name": "be-vui-hoc-toan-lop-1",
+            "version": "1.0.0",
+            "dependencies": {
+              "@capacitor/android": "^6.0.0",
+              "@capacitor/core": "^6.0.0"
+            },
+            "devDependencies": {
+              "@capacitor/cli": "^6.0.0",
+              "@capacitor/assets": "^3.0.5"
+            }
+          }
+          EOF
+
+          cat << 'EOF' > capacitor.config.json
+          {
+            "appId": "vn.toanlop1.bevuihoc",
+            "appName": "Be Vui Hoc Toan 1",
+            "webDir": "www",
+            "bundledWebRuntime": false
+          }
+          EOF
+
+          npm install
+          mkdir -p www
+          HTML_FILE=$(find . -maxdepth 2 -name "*.html" ! -path "./www/*" | head -n 1)
+          if [ -z "$HTML_FILE" ] && [ -f "be-vui-hoc-toan" ]; then
+            HTML_FILE="be-vui-hoc-toan"
+          fi
+          if [ -z "$HTML_FILE" ]; then
+            echo "LOI: Khong tim thay file ung dung HTML!"
+            ls -la
+            exit 1
+          fi
+          echo "Da tim thay file ung dung: $HTML_FILE"
+          cp "$HTML_FILE" www/index.html
+
+      - name: 5. Khoi tao Android & Cap quyen Runtime Camera + Micro
+        run: |
+          npx cap add android
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          sed -i 's/<uses-permission android:name="android.permission.INTERNET" \/>/<uses-permission android:name="android.permission.INTERNET" \/>\n    <uses-permission android:name="android.permission.CAMERA" \/>\n    <uses-permission android:name="android.permission.RECORD_AUDIO" \/>\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" \/>/' "$MANIFEST"
+
+          MAIN_ACT=$(find android/app/src/main/java -name "MainActivity.java" | head -n 1)
+          cat << 'EOF' > "$MAIN_ACT"
+          package vn.toanlop1.bevuihoc;
+
+          import android.Manifest;
+          import android.content.pm.PackageManager;
+          import android.os.Bundle;
+          import android.webkit.PermissionRequest;
+          import androidx.core.app.ActivityCompat;
+          import androidx.core.content.ContextCompat;
+          import com.getcapacitor.BridgeActivity;
+          import com.getcapacitor.BridgeWebChromeClient;
+          import java.util.ArrayList;
+          import java.util.List;
+
+          public class MainActivity extends BridgeActivity {
+              private PermissionRequest pendingWebPermissionRequest;
+              private static final int MEDIA_PERM_CODE = 1001;
+
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+
+                  this.bridge.getWebView().setWebChromeClient(new BridgeWebChromeClient(this.bridge) {
+                      @Override
+                      public void onPermissionRequest(final PermissionRequest request) {
+                          runOnUiThread(() -> {
+                              List<String> needed = new ArrayList<>();
+                              for (String res : request.getResources()) {
+                                  if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(res)) {
+                                      if (ContextCompat.checkSelfPermission(MainActivity.this, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+                                          needed.add(Manifest.permission.RECORD_AUDIO);
+                                      }
+                                  }
+                                  if (PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(res)) {
+                                      if (ContextCompat.checkSelfPermission(MainActivity.this, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+                                          needed.add(Manifest.permission.CAMERA);
+                                      }
+                                  }
+                              }
+                              if (needed.isEmpty()) {
+                                  request.grant(request.getResources());
+                              } else {
+                                  pendingWebPermissionRequest = request;
+                                  ActivityCompat.requestPermissions(MainActivity.this, needed.toArray(new String[0]), MEDIA_PERM_CODE);
+                              }
+                          });
+                      }
+                  });
+              }
+
+              @Override
+              public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+                  super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+                  if (requestCode == MEDIA_PERM_CODE && pendingWebPermissionRequest != null) {
+                      boolean allGranted = grantResults.length > 0;
+                      for (int res : grantResults) {
+                          if (res != PackageManager.PERMISSION_GRANTED) {
+                              allGranted = false;
+                              break;
+                          }
+                      }
+                      if (allGranted) {
+                          pendingWebPermissionRequest.grant(pendingWebPermissionRequest.getResources());
+                      } else {
+                          pendingWebPermissionRequest.deny();
+                      }
+                      pendingWebPermissionRequest = null;
+                  }
+              }
+          }
+          EOF
+
+      - name: 6. Tu dong thay Logo ung dung (neu co file icon.png)
+        run: |
+          ICON_SRC=$(find . -maxdepth 2 \( -iname "icon.png" -o -iname "logo.png" -o -iname "icon.jpg" \) ! -path "./android/*" ! -path "./node_modules/*" | head -n 1)
+          if [ -n "$ICON_SRC" ]; then
+            echo "Da tim thay anh logo: $ICON_SRC -> Dang tao bo icon Android..."
+            mkdir -p assets
+            cp "$ICON_SRC" assets/icon-only.png
+            cp "$ICON_SRC" assets/icon-foreground.png
+            npx capacitor-assets generate --android --iconBackgroundColor '#0284C7'
+          else
+            echo "Khong tim thay icon.png, su dung icon mac dinh."
+          fi
+          npx cap sync android
+
+      - name: 7. Bien dich ra file Debug APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: 8. Xuat file BeVuiHocToanLop1.apk
+        uses: actions/upload-artifact@v4
+        with:
+          name: BeVuiHocToanLop1-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 30
