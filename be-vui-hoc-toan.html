@@ -73,13 +73,9 @@
 
     <canvas id="confettiCanvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
 
-    <!-- ========================================================================= -->
-    <!-- KHU VỰC KHỞI ĐỘNG 3 TRANG (TRANG 1 -> TRANG 2 -> TRANG 3)                 -->
-    <!-- ========================================================================= -->
+    <!-- KHU VỰC KHỞI ĐỘNG 3 TRANG -->
     <div id="setupScreen" class="flex-1 w-full flex flex-col items-center justify-center p-3 sm:p-5">
         <div class="w-full max-w-4xl bg-white/95 backdrop-blur-md rounded-[2.2rem] border-4 border-sky-400 shadow-2xl p-5 sm:p-8 animate-pop">
-            
-            <!-- Thanh chỉ báo 3 bước + Nút mở Lịch Sử Thi Đấu Cá Nhân -->
             <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
                 <div class="flex items-center gap-1.5 sm:gap-2.5 flex-wrap">
                     <div id="stepPill1" class="px-3 py-1 rounded-full text-xs sm:text-sm font-black bg-sky-600 text-white shadow-sm">
@@ -101,7 +97,7 @@
                 </button>
             </div>
 
-            <!-- TRANG 1: CHỌN 1 TRONG 3 HÌNH THỨC CHƠI -->
+            <!-- TRANG 1: CHỌN HÌNH THỨC -->
             <div id="wizardStep1" class="animate-pop">
                 <div class="text-center mb-6">
                     <span class="inline-block bg-gradient-to-r from-amber-400 to-orange-500 text-white font-black text-xs sm:text-sm px-4 py-1 rounded-full shadow mb-2">
@@ -161,7 +157,7 @@
                 </div>
             </div>
 
-            <!-- TRANG 2: NHẬP THÔNG TIN TÊN BÉ & CHỌN / TẢI ẢNH AVATAR -->
+            <!-- TRANG 2: TÊN & AVATAR -->
             <div id="wizardStep2" class="hidden animate-pop">
                 <div class="text-center mb-5">
                     <span id="step2ModeBadge" class="inline-block bg-purple-100 text-purple-800 border border-purple-300 font-black text-xs sm:text-sm px-4 py-1 rounded-full mb-1.5">
@@ -237,7 +233,7 @@
                 </div>
             </div>
 
-            <!-- TRANG 3: HIỂN THỊ CÁC THÔNG TIN GỢI Ý & THIẾT LẬP CÒN LẠI -->
+            <!-- TRANG 3: GỢI Ý & THIẾT LẬP -->
             <div id="wizardStep3" class="hidden animate-pop">
                 <div class="flex items-center justify-between gap-3 bg-slate-50 border-2 border-slate-200 rounded-2xl px-4 py-2.5 mb-4">
                     <div class="flex items-center gap-3">
@@ -254,7 +250,7 @@
                     </button>
                 </div>
 
-                <!-- 3A. TÙY CHỌN & GỢI Ý CHO CHẾ ĐỘ TỰ ÔN TẬP 1 MÌNH -->
+                <!-- 3A. TỰ ÔN TẬP -->
                 <div id="step3SoloOptions" class="hidden">
                     <div class="bg-amber-50 border-2 border-amber-300 rounded-3xl p-4 sm:p-5 mb-4">
                         <label for="soloTopicSelect" class="block text-sm sm:text-base font-black text-amber-950 mb-2">
@@ -289,7 +285,7 @@
                     </div>
                 </div>
 
-                <!-- 3B. TÙY CHỌN & GỢI Ý CHO CHẾ ĐỘ THI ĐẤU VỚI BOSS -->
+                <!-- 3B. ĐẤU BOSS -->
                 <div id="step3BossOptions" class="hidden">
                     <div class="bg-rose-50 border-2 border-rose-300 rounded-3xl p-4 sm:p-5 mb-4">
                         <span class="block text-sm font-black text-rose-950 mb-2">🤖 Chọn cấp độ Boss thi đấu cùng bé:</span>
@@ -351,9 +347,8 @@
                     </div>
                 </div>
 
-                <!-- 3C. TÙY CHỌN GHÉP ĐÔI NGẪU NHIÊN & MÃ PHÒNG 2 MÁY -->
+                <!-- 3C. GHÉP ĐÔI NGẪU NHIÊN & MÃ PHÒNG 2 MÁY -->
                 <div id="step3OnlineOptions" class="hidden">
-                    <!-- KHU VỰC 1: GHÉP ĐÔI NGẪU NHIÊN VỚI NGƯỜI CHƯA VÀO PHÒNG NÀO -->
                     <div class="bg-gradient-to-r from-amber-50 via-yellow-50 to-emerald-50 border-3 border-amber-400 rounded-3xl p-4 mb-4 shadow-sm">
                         <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
                             <div>
@@ -376,12 +371,10 @@
                             Bấm <b>"🔍 Bật Tìm Bạn Ghép Đôi"</b> để hiển thị tên bé vào danh sách chờ và quét các bạn chưa vào phòng nào!
                         </p>
 
-                        <!-- Danh sách các bạn đang ở sảnh chờ chưa vào phòng -->
                         <div id="waitingPlayersListBox" class="hidden bg-white/95 border-2 border-amber-200 rounded-2xl p-2.5 max-h-40 overflow-y-auto space-y-2">
                         </div>
                     </div>
 
-                    <!-- KHU VỰC 2: TẠO HOẶC NHẬP MÃ PHÒNG RIÊNG 4 SỐ -->
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                         <div class="bg-purple-50 border-3 border-purple-300 rounded-3xl p-4 flex flex-col justify-between">
                             <div>
@@ -450,7 +443,7 @@
         </div>
     </div>
 
-    <!-- 1B. MÀN HÌNH TỰ ÔN TẬP 1 MÌNH -->
+    <!-- MÀN HÌNH TỰ ÔN TẬP 1 MÌNH -->
     <div id="soloScreen" class="hidden flex-col justify-between flex-1 w-full p-2.5 sm:p-4 gap-3">
         <header class="w-full max-w-5xl mx-auto bg-white/95 backdrop-blur-md rounded-3xl border-4 border-amber-300 shadow-lg px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2.5">
@@ -528,7 +521,7 @@
         </main>
     </div>
 
-    <!-- MODAL NHẬN STICKER KHI ĐẠT CHUỖI 3 CÂU -->
+    <!-- MODAL NHẬN STICKER -->
     <div id="soloRewardModal" class="fixed inset-0 bg-slate-900/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
         <div class="bg-white rounded-[2rem] border-4 border-amber-400 max-w-md w-full p-6 text-center shadow-2xl relative overflow-hidden animate-pop">
             <div class="absolute inset-0 flex items-center justify-center pointer-events-none opacity-20">
@@ -554,7 +547,7 @@
         </div>
     </div>
 
-    <!-- MODAL BỘ SƯU TẬP 62 STICKER CỦA BÉ -->
+    <!-- MODAL BỘ SƯU TẬP 62 STICKER -->
     <div id="soloStickerBookModal" class="fixed inset-0 bg-slate-900/75 backdrop-blur-sm z-50 hidden items-center justify-center p-3 sm:p-4">
         <div class="bg-white rounded-[2rem] border-4 border-purple-400 max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl animate-pop">
             <div class="p-4 sm:p-5 border-b-2 border-purple-100 flex items-center justify-between bg-gradient-to-r from-purple-50 to-pink-50 rounded-t-[1.7rem]">
@@ -596,7 +589,6 @@
                 </button>
             </div>
 
-            <!-- Thống kê tổng hợp thành tích cá nhân -->
             <div class="p-3 sm:p-4 bg-slate-50 border-b border-slate-200 grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                 <div class="bg-white border-2 border-sky-200 rounded-2xl p-2.5 text-center shadow-sm">
                     <div id="histStatTotal" class="text-xl sm:text-2xl font-black text-sky-700">0</div>
@@ -616,7 +608,6 @@
                 </div>
             </div>
 
-            <!-- Danh sách chi tiết từng trận đấu -->
             <div class="p-3.5 sm:p-5 overflow-y-auto flex-1">
                 <div class="flex items-center justify-between mb-2.5">
                     <span class="text-xs sm:text-sm font-black text-slate-700">📋 Chi tiết các cuộc thi đấu gần đây:</span>
@@ -631,7 +622,7 @@
         </div>
     </div>
 
-    <!-- MODAL PHÒNG CHỜ KẾT NỐI P2P 2 THIẾT BỊ -->
+    <!-- MODAL PHÒNG CHỜ P2P -->
     <div id="onlineLobbyModal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-md z-50 hidden items-center justify-center p-4">
         <div class="bg-white rounded-[2.2rem] border-4 border-purple-400 max-w-lg w-full p-6 sm:p-7 text-center shadow-2xl animate-pop">
             <span class="inline-block bg-purple-100 text-purple-800 font-black text-xs px-3.5 py-1 rounded-full mb-2">
@@ -670,7 +661,7 @@
         </div>
     </div>
 
-    <!-- 2. MÀN HÌNH THI ĐẤU TOÀN TRANG -->
+    <!-- MÀN HÌNH THI ĐẤU TOÀN TRANG -->
     <div id="battleScreen" class="hidden flex-col justify-between flex-1 w-full p-2 sm:p-4 gap-2 sm:gap-3">
         <header class="w-full max-w-7xl mx-auto bg-white/95 backdrop-blur-md rounded-3xl border-4 border-amber-300 shadow-lg px-3 py-2 sm:px-5 sm:py-2.5 flex items-center justify-between gap-2">
             <div class="flex items-center gap-2 sm:gap-3 bg-purple-50 border-2 border-purple-300 rounded-2xl px-2.5 py-1.5 sm:px-4 sm:py-2 flex-1 max-w-[38%]">
@@ -792,9 +783,7 @@
         </section>
     </div>
 
-    <!-- ========================================================================= -->
-    <!-- TRANG SAU CÂU HỎI - BƯỚC 1: TRANG CÔNG BỐ ĐÁP ÁN ĐÚNG                     -->
-    <!-- ========================================================================= -->
+    <!-- TRANG SAU CÂU HỎI - BƯỚC 1: TRANG CÔNG BỐ ĐÁP ÁN ĐÚNG -->
     <div id="roundAnswerModal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-md z-50 hidden items-center justify-center p-3 sm:p-6">
         <div class="bg-white rounded-[2.5rem] border-4 border-emerald-400 max-w-3xl w-full p-5 sm:p-8 text-center shadow-2xl relative overflow-hidden animate-pop max-h-[95vh] overflow-y-auto">
             <span id="answerPageHeaderBadge" class="inline-block bg-emerald-100 text-emerald-800 border-2 border-emerald-300 font-black text-xs sm:text-sm px-4 py-1 rounded-full mb-2">
@@ -830,9 +819,7 @@
         </div>
     </div>
 
-    <!-- ========================================================================= -->
-    <!-- TRANG SAU CÂU HỎI - BƯỚC 2: TRANG KẾT QUẢ TỔNG ĐIỂM ĐỐI ĐẦU               -->
-    <!-- ========================================================================= -->
+    <!-- TRANG SAU CÂU HỎI - BƯỚC 2: TRANG KẾT QUẢ TỔNG ĐIỂM ĐỐI ĐẦU -->
     <div id="roundSlideModal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-md z-50 hidden items-center justify-center p-3 sm:p-6">
         <div class="bg-white rounded-[2.5rem] border-4 border-amber-400 max-w-4xl w-full p-5 sm:p-8 text-center shadow-2xl relative overflow-hidden animate-pop max-h-[95vh] overflow-y-auto">
             <span id="slideRoundHeaderBadge" class="inline-block bg-sky-100 text-sky-800 border-2 border-sky-300 font-black text-xs sm:text-sm px-4 py-1 rounded-full mb-2">
@@ -888,9 +875,7 @@
         </div>
     </div>
 
-    <!-- ========================================================================= -->
-    <!-- TRANG SAU CÂU HỎI - BƯỚC 3: MÀN HÌNH ĐẾM NGƯỢC 3 - 2 - 1                  -->
-    <!-- ========================================================================= -->
+    <!-- TRANG SAU CÂU HỎI - BƯỚC 3: MÀN HÌNH ĐẾM NGƯỢC 3 - 2 - 1 -->
     <div id="countdownModal" class="fixed inset-0 bg-slate-900/90 backdrop-blur-md z-50 hidden items-center justify-center p-4">
         <div class="text-center">
             <span id="countdownRoundLabel" class="inline-block bg-amber-400 text-amber-950 font-black text-sm sm:text-lg px-5 py-1.5 rounded-full shadow-lg mb-5">
@@ -907,7 +892,7 @@
         </div>
     </div>
 
-    <!-- 4. MÀN HÌNH VINH DANH CHUNG CUỘC & HỎI ĐẤU TIẾP / HỦY GHÉP ĐÔI -->
+    <!-- MÀN HÌNH VINH DANH CHUNG CUỘC & HỎI ĐẤU TIẾP / HỦY GHÉP ĐÔI -->
     <div id="finalWinnerModal" class="fixed inset-0 bg-slate-900/85 backdrop-blur-md z-50 hidden items-center justify-center p-3 sm:p-6">
         <div class="bg-white rounded-[2.5rem] border-4 border-amber-400 max-w-3xl w-full p-6 sm:p-8 text-center shadow-2xl relative overflow-hidden animate-pop max-h-[95vh] overflow-y-auto">
             <span class="inline-block bg-amber-100 text-amber-800 border-2 border-amber-300 font-black text-xs sm:text-sm px-4 py-1 rounded-full mb-2">
@@ -939,7 +924,6 @@
                 </div>
             </div>
 
-            <!-- Thông báo trạng thái ghép đôi đấu tiếp (dùng cho chế độ 2 máy) -->
             <div id="onlineRematchBanner" class="hidden mb-4 bg-sky-50 border-2 border-sky-300 rounded-2xl px-4 py-2.5 text-xs sm:text-sm font-black text-sky-800">
                 🤝 Hai bạn có muốn tiếp tục đấu thêm 1 trận nữa với nhau không?
             </div>
@@ -955,7 +939,7 @@
         </div>
     </div>
 
-    <!-- DÒNG BẢN QUYỀN CUỐI TRANG -->
+    <!-- BẢN QUYỀN -->
     <footer class="w-full text-center py-2 px-3 text-xs sm:text-sm font-extrabold text-slate-600/90">
         © Bản quyền thuộc về <span class="text-sky-700 font-black">nghipv</span> • Ứng dụng Bé Vui Học Toán Lớp 1
     </footer>
@@ -1121,7 +1105,6 @@
             questionTimerId: null
         };
 
-        const NUMBER_WORDS_VI = ['không', 'một', 'hai', 'ba', 'bốn', 'năm', 'sáu', 'bảy', 'tám', 'chín', 'mười'];
         const VISUAL_OBJECTS = [
             { emoji: '🍎', name: 'quả táo' }, { emoji: '⭐', name: 'ngôi sao' },
             { emoji: '🍬', name: 'viên kẹo' }, { emoji: '🍓', name: 'quả dâu' },
@@ -1227,9 +1210,6 @@
             } catch (e) {}
         }
 
-        /* ===================================================================== */
-        /* QUẢN LÝ LỊCH SỬ THI ĐẤU & KẾT QUẢ CÁ NHÂN                             */
-        /* ===================================================================== */
         function updateMatchHistoryBadges() {
             const count = battleState.matchHistory.length;
             const b1 = document.getElementById('setupHistoryBadgeCount');
@@ -1360,9 +1340,6 @@
             openMatchHistoryModal();
         }
 
-        /* ===================================================================== */
-        /* GHÉP ĐÔI NGẪU NHIÊN (SẢNH CHỜ P2P KHÔNG CẦN MÁY CHỦ)                  */
-        /* ===================================================================== */
         function leaveRandomMatchmakingLobby() {
             const rq = battleState.randomQueue;
             rq.active = false;
@@ -1610,9 +1587,6 @@
             }
         }
 
-        /* ===================================================================== */
-        /* ĐIỀU HƯỚNG 3 TRANG KHỞI ĐỘNG (TRANG 1 -> TRANG 2 -> TRANG 3)          */
-        /* ===================================================================== */
         function goToWizardStep(stepNum) {
             if (stepNum !== 3 && battleState.randomQueue.active) {
                 leaveRandomMatchmakingLobby();
@@ -2726,9 +2700,6 @@
             }
         }
 
-        /* ===================================================================== */
-        /* HỆ THỐNG CÂU HỎI NÂNG CAO & ĐA DẠNG DẠNG TOÁN (CHUẨN PHẠM VI 10)      */
-        /* ===================================================================== */
         function buildNumericChoices(answer, minVal = 0, maxVal = 10) {
             const set = new Set([answer]);
             while (set.size < 4) {
@@ -2739,7 +2710,6 @@
             return shuffleArray(Array.from(set));
         }
 
-        // CHUYÊN ĐỀ 1: ĐẾM NÂNG CAO, TÁCH GỘP SỐ & DÃY SỐ QUY LUẬT
         function createCountingQ() {
             const sub = randInt(1, 4);
             if (sub === 1) {
@@ -2806,7 +2776,6 @@
             };
         }
 
-        // CHUYÊN ĐỀ 2: SO SÁNH BIỂU THỨC & BẤT ĐẲNG THỨC NÂNG CAO
         function createCompareQ() {
             const sub = randInt(1, 3);
             if (sub === 1) {
@@ -2865,7 +2834,6 @@
             };
         }
 
-        // CHUYÊN ĐỀ 3: CỘNG TRỪ NÂNG CAO & CÂN BẰNG HAI VẾ (PHẠM VI 10)
         function createCalc10Q() {
             const sub = randInt(1, 4);
             if (sub === 1) {
@@ -2958,7 +2926,6 @@
             };
         }
 
-        // CHUYÊN ĐỀ 4: TOÁN CÓ LỜI VĂN 2 BƯỚC TÍNH (PHẠM VI 10)
         function createWordQ() {
             const sub = randInt(1, 3);
             if (sub === 1) {
@@ -3010,7 +2977,6 @@
             };
         }
 
-        // CHUYÊN ĐỀ 5: HÌNH HỌC TRỰC QUAN & ĐẾM HÌNH PHỨC HỢP
         function createGeometryQ() {
             const items = [
                 {
@@ -3062,7 +3028,6 @@
             };
         }
 
-        // CHUYÊN ĐỀ 6: TOÁN TƯ DUY NÂNG CAO (8 DẠNG ĐA DẠNG - PHẠM VI 10 + LỜI GIẢI)
         function createLogicQ() {
             const subType = randInt(1, 8);
             const [itemA, itemB, itemC] = shuffleArray(SUBSTITUTION_ITEMS).slice(0, 3);
@@ -3804,9 +3769,6 @@
             });
         }
 
-        /* ===================================================================== */
-        /* MÀN HÌNH KẾT THÚC VÒNG ĐẤU: ĐẤU TIẾP HOẶC HỦY GHÉP ĐÔI VỀ TRANG CHÍNH */
-        /* ===================================================================== */
         function showFinalWinnerScreen() {
             playCorrectSound();
             launchConfetti(160);
