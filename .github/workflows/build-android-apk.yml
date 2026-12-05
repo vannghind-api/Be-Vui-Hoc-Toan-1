@@ -153,6 +153,7 @@ jobs:
             mkdir -p assets
             cp "$ICON_SRC" assets/icon-only.png
             cp "$ICON_SRC" assets/icon-foreground.png
+            cp "$ICON_SRC" assets/icon-background.png
             npx capacitor-assets generate --android --iconBackgroundColor '#0284C7'
           else
             echo "Khong tim thay icon.png, su dung icon mac dinh."
