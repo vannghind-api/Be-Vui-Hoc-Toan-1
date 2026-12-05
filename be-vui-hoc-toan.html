@@ -7,7 +7,7 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <title>Đấu Trường Toán Lớp 1 - Ghép Đôi P2P &amp; Lịch Sử Thi Đấu</title>
+    <title>Đấu Trường Toán Lớp 1 - Bảo Mật Mật Khẩu &amp; Ghép Đôi P2P</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -73,44 +73,100 @@
 
     <canvas id="confettiCanvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
 
-    <!-- KHU VỰC KHỞI ĐỘNG 3 TRANG -->
+    <!-- ========================================================================= -->
+    <!-- MODAL XÁC NHẬN MẬT KHẨU (DÙNG KHI MỞ APP VÀ KHI ĐỔI TÊN / RESET HỒ SƠ)    -->
+    <!-- ========================================================================= -->
+    <div id="loginLockModal" class="fixed inset-0 bg-slate-900/85 backdrop-blur-md z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-[2.2rem] border-4 border-sky-400 max-w-md w-full p-6 sm:p-7 text-center shadow-2xl animate-pop">
+            <div id="loginLockAvatar" class="w-24 h-24 mx-auto rounded-full bg-sky-50 border-4 border-sky-500 overflow-hidden flex items-center justify-center text-5xl shadow-lg mb-3">
+                🐯
+            </div>
+            <span id="loginLockBadge" class="inline-block bg-sky-100 text-sky-800 font-black text-xs px-3.5 py-1 rounded-full mb-1.5">
+                🔐 XÁC NHẬN HỒ SƠ NGƯỜI CHƠI
+            </span>
+            <h2 id="loginLockTitle" class="text-xl sm:text-2xl font-black text-slate-800">
+                Xin chào <span id="loginLockPlayerName" class="text-sky-700">Bé Yêu</span>!
+            </h2>
+            <p id="loginLockSubtitle" class="text-xs sm:text-sm font-bold text-slate-500 mt-1 mb-4">
+                Nhập mật khẩu cá nhân của bé để tiếp tục giữ nguyên điểm, Sticker và lịch sử thi đấu.
+            </p>
+
+            <input
+                id="loginPasswordInput"
+                type="password"
+                inputmode="numeric"
+                maxlength="12"
+                placeholder="Nhập mật khẩu đã tạo..."
+                class="w-full px-4 py-3 text-center tracking-[0.25em] text-2xl font-black text-sky-800 bg-sky-50 border-4 border-sky-300 focus:border-sky-600 rounded-2xl outline-none mb-3"
+            />
+
+            <p id="loginPasswordError" class="hidden text-xs sm:text-sm font-black text-rose-600 mb-3">
+                ❌ Mật khẩu chưa đúng! Vui lòng thử lại.
+            </p>
+
+            <div class="flex flex-col sm:flex-row gap-2.5">
+                <button id="loginLockCancelBtn" type="button" onclick="closeLoginLockModalForReset()" class="hidden btn-3d sm:w-1/3 bg-slate-200 hover:bg-slate-300 text-slate-700 font-black text-base py-3.5 rounded-2xl">
+                    Hủy
+                </button>
+                <button id="loginLockSubmitBtn" type="button" onclick="verifyPlayerLoginPassword()" class="btn-3d flex-1 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white font-black text-lg py-3.5 rounded-2xl shadow-lg">
+                    🔓 Mở Khóa &amp; Vào Học Ngay
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- KHU VỰC KHỞI ĐỘNG 3 TRANG                                                 -->
+    <!-- ========================================================================= -->
     <div id="setupScreen" class="flex-1 w-full flex flex-col items-center justify-center p-3 sm:p-5">
         <div class="w-full max-w-4xl bg-white/95 backdrop-blur-md rounded-[2.2rem] border-4 border-sky-400 shadow-2xl p-5 sm:p-8 animate-pop">
+            
+            <!-- Thanh chỉ báo 3 bước + Hồ sơ hiện tại + Lịch sử thi đấu -->
             <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
-                <div class="flex items-center gap-1.5 sm:gap-2.5 flex-wrap">
+                <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
                     <div id="stepPill1" class="px-3 py-1 rounded-full text-xs sm:text-sm font-black bg-sky-600 text-white shadow-sm">
                         1. Hình thức chơi
                     </div>
                     <span class="text-slate-300 font-black">➔</span>
                     <div id="stepPill2" class="px-3 py-1 rounded-full text-xs sm:text-sm font-black bg-slate-100 text-slate-400">
-                        2. Tên &amp; Avatar bé
+                        2. Tên &amp; Mật khẩu
                     </div>
                     <span class="text-slate-300 font-black">➔</span>
                     <div id="stepPill3" class="px-3 py-1 rounded-full text-xs sm:text-sm font-black bg-slate-100 text-slate-400">
-                        3. Chuyên đề &amp; Bắt đầu
+                        3. Phòng chờ &amp; Bắt đầu
                     </div>
                 </div>
 
-                <button type="button" onclick="openMatchHistoryModal()" class="btn-3d bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white text-xs sm:text-sm font-black px-3.5 py-1.5 rounded-full flex items-center gap-1.5 shadow">
-                    <span>📜</span>
-                    <span>Lịch Sử Thi Đấu (<span id="setupHistoryBadgeCount">0</span>)</span>
-                </button>
+                <div class="flex items-center gap-2 flex-wrap">
+                    <div id="activeProfileChip" class="hidden items-center gap-2 bg-purple-50 border-2 border-purple-300 rounded-full pl-1.5 pr-3 py-1">
+                        <div id="activeChipAvatar" class="w-7 h-7 rounded-full bg-white border border-purple-400 overflow-hidden flex items-center justify-center text-base">🐯</div>
+                        <span id="activeChipName" class="text-xs font-black text-purple-900">Bé Yêu</span>
+                        <button type="button" onclick="promptResetAndRenameProfile()" class="text-[11px] font-black text-rose-600 hover:text-rose-800 underline ml-1" title="Cần nhập mật khẩu đã tạo để đặt tên lại & xóa dữ liệu cũ">
+                            Đổi tên (Reset)
+                        </button>
+                    </div>
+
+                    <button type="button" onclick="openMatchHistoryModal()" class="btn-3d bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white text-xs sm:text-sm font-black px-3.5 py-1.5 rounded-full flex items-center gap-1.5 shadow">
+                        <span>📜</span>
+                        <span>Lịch Sử Thi Đấu (<span id="setupHistoryBadgeCount">0</span>)</span>
+                    </button>
+                </div>
             </div>
 
-            <!-- TRANG 1: CHỌN HÌNH THỨC -->
+            <!-- TRANG 1: CHỌN 1 TRONG 3 HÌNH THỨC CHƠI -->
             <div id="wizardStep1" class="animate-pop">
                 <div class="text-center mb-6">
                     <span class="inline-block bg-gradient-to-r from-amber-400 to-orange-500 text-white font-black text-xs sm:text-sm px-4 py-1 rounded-full shadow mb-2">
                         🌟 TOÁN LỚP 1 NÂNG CAO — CHUẨN PHẠM VI 10 🌟
                     </span>
                     <h1 class="text-2xl sm:text-4xl font-black text-sky-800">Bé Vui Học Toán Lớp 1</h1>
-                    <p class="text-xs sm:text-base font-bold text-slate-500 mt-1">
+                    <p id="step1WelcomeHint" class="text-xs sm:text-base font-bold text-slate-500 mt-1">
                         Bé hãy bấm chọn <b>1 trong 3 hình thức</b> dưới đây để bắt đầu nhé!
                     </p>
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
-                    <button type="button" onclick="chooseModeAndGoStep2('solo')" class="btn-3d bg-gradient-to-b from-amber-50 to-orange-100 hover:from-amber-100 hover:to-orange-200 border-4 border-amber-400 rounded-3xl p-5 text-center flex flex-col items-center justify-between gap-3 group">
+                    <button type="button" onclick="chooseModeFromStep1('solo')" class="btn-3d bg-gradient-to-b from-amber-50 to-orange-100 hover:from-amber-100 hover:to-orange-200 border-4 border-amber-400 rounded-3xl p-5 text-center flex flex-col items-center justify-between gap-3 group">
                         <div class="w-20 h-20 rounded-3xl bg-amber-500 text-white text-5xl flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform">
                             🎯
                         </div>
@@ -125,7 +181,7 @@
                         </span>
                     </button>
 
-                    <button type="button" onclick="chooseModeAndGoStep2('local')" class="btn-3d bg-gradient-to-b from-purple-50 to-violet-100 hover:from-purple-100 hover:to-violet-200 border-4 border-purple-400 rounded-3xl p-5 text-center flex flex-col items-center justify-between gap-3 group">
+                    <button type="button" onclick="chooseModeFromStep1('local')" class="btn-3d bg-gradient-to-b from-purple-50 to-violet-100 hover:from-purple-100 hover:to-violet-200 border-4 border-purple-400 rounded-3xl p-5 text-center flex flex-col items-center justify-between gap-3 group">
                         <div class="w-20 h-20 rounded-3xl bg-purple-600 text-white text-5xl flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform">
                             🤖
                         </div>
@@ -140,7 +196,7 @@
                         </span>
                     </button>
 
-                    <button type="button" onclick="chooseModeAndGoStep2('online')" class="btn-3d bg-gradient-to-b from-emerald-50 to-teal-100 hover:from-emerald-100 hover:to-teal-200 border-4 border-emerald-400 rounded-3xl p-5 text-center flex flex-col items-center justify-between gap-3 group">
+                    <button type="button" onclick="chooseModeFromStep1('online')" class="btn-3d bg-gradient-to-b from-emerald-50 to-teal-100 hover:from-emerald-100 hover:to-teal-200 border-4 border-emerald-400 rounded-3xl p-5 text-center flex flex-col items-center justify-between gap-3 group">
                         <div class="w-20 h-20 rounded-3xl bg-emerald-600 text-white text-5xl flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform">
                             📹
                         </div>
@@ -157,19 +213,19 @@
                 </div>
             </div>
 
-            <!-- TRANG 2: TÊN & AVATAR -->
+            <!-- TRANG 2: TẠO TÊN BÉ, AVATAR & MẬT KHẨU LẦN ĐẦU (HOẶC SAU KHI ĐÃ XÁC NHẬN MẬT KHẨU ĐỂ RESET) -->
             <div id="wizardStep2" class="hidden animate-pop">
-                <div class="text-center mb-5">
+                <div class="text-center mb-4">
                     <span id="step2ModeBadge" class="inline-block bg-purple-100 text-purple-800 border border-purple-300 font-black text-xs sm:text-sm px-4 py-1 rounded-full mb-1.5">
-                        🎯 Hình thức: Tự Ôn Tập 1 Mình
+                        🎯 Tạo Hồ Sơ Người Chơi Mới
                     </span>
-                    <h2 class="text-2xl sm:text-3xl font-black text-slate-800">Hồ Sơ Cá Nhân Của Bé</h2>
-                    <p class="text-xs sm:text-sm font-bold text-slate-500 mt-1">
-                        Nhập tên của bé và chọn hình đại diện để lưu điểm &amp; lịch sử các trận thi đấu
+                    <h2 class="text-2xl sm:text-3xl font-black text-slate-800">Đặt Tên Bé &amp; Tạo Mật Khẩu</h2>
+                    <p id="step2ResetWarningBanner" class="hidden mt-1.5 inline-block bg-rose-100 border border-rose-300 text-rose-700 text-xs sm:text-sm font-black px-3.5 py-1 rounded-xl">
+                        ✅ Đã xác nhận mật khẩu! Dữ liệu cũ đã được đặt lại, mời bé tạo hồ sơ mới.
                     </p>
                 </div>
 
-                <div class="bg-gradient-to-br from-purple-50 via-sky-50 to-amber-50 border-4 border-purple-300 rounded-3xl p-5 sm:p-6 mb-5 shadow-inner">
+                <div class="bg-gradient-to-br from-purple-50 via-sky-50 to-amber-50 border-4 border-purple-300 rounded-3xl p-5 sm:p-6 mb-4 shadow-inner">
                     <div class="flex flex-col sm:flex-row items-center gap-5">
                         <div class="flex flex-col items-center shrink-0">
                             <div id="step2AvatarPreview" class="w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-white border-4 border-purple-500 shadow-lg flex items-center justify-center overflow-hidden text-6xl">
@@ -182,37 +238,48 @@
                             </label>
                         </div>
 
-                        <div class="flex-1 w-full">
-                            <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-                                <label for="unifiedNameInput" class="text-sm sm:text-base font-black text-purple-950">
-                                    ✏️ Nhập tên của bé:
+                        <div class="flex-1 w-full space-y-3">
+                            <div>
+                                <label for="unifiedNameInput" class="block text-sm sm:text-base font-black text-purple-950 mb-1">
+                                    ✏️ 1. Nhập tên của bé:
                                 </label>
-                                <div class="flex items-center gap-1.5">
-                                    <button type="button" onclick="openMatchHistoryModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-black px-3 py-1 rounded-full shadow">
-                                        📜 Lịch sử đấu (<span id="step2HistoryCount">0</span>)
-                                    </button>
-                                    <button id="step2StickerBookBtn" type="button" onclick="openSoloStickerBook()" class="hidden bg-amber-500 hover:bg-amber-600 text-white text-xs font-black px-3 py-1 rounded-full shadow">
-                                        🎁 Sticker: <span id="soloSetupStickerCount">0/62</span>
-                                    </button>
-                                </div>
+                                <input
+                                    id="unifiedNameInput"
+                                    type="text"
+                                    maxlength="24"
+                                    placeholder="Ví dụ: Nguyễn Minh Khang..."
+                                    class="w-full px-4 py-2.5 text-lg font-extrabold text-slate-800 bg-white border-3 border-purple-300 focus:border-purple-600 rounded-2xl outline-none shadow-sm"
+                                />
                             </div>
-                            <input
-                                id="unifiedNameInput"
-                                type="text"
-                                maxlength="24"
-                                placeholder="Ví dụ: Nguyễn Minh Khang..."
-                                class="w-full px-4 py-3 text-lg sm:text-xl font-extrabold text-slate-800 bg-white border-4 border-purple-300 focus:border-purple-600 rounded-2xl outline-none shadow-sm"
-                            />
-                            <div class="mt-3">
-                                <span class="block text-xs font-extrabold text-slate-600 mb-1.5">Hoặc bấm chọn nhanh nhân vật dễ thương:</span>
+
+                            <!-- Gợi ý tạo mật khẩu người chơi lần đầu (Chỉ hiện ở màn hình tạo mật khẩu lần đầu) -->
+                            <div class="bg-amber-50/95 border-2 border-amber-300 rounded-2xl p-3">
+                                <label for="createPasswordInput" class="block text-sm font-black text-amber-950 mb-1">
+                                    🔐 2. Tạo mật khẩu người chơi (Gợi ý: 4 chữ số dễ nhớ):
+                                </label>
+                                <input
+                                    id="createPasswordInput"
+                                    type="text"
+                                    inputmode="numeric"
+                                    maxlength="12"
+                                    placeholder="Ví dụ: 1234 hoặc năm sinh của bé..."
+                                    class="w-full px-4 py-2 text-lg font-black tracking-widest text-amber-900 bg-white border-2 border-amber-400 focus:border-amber-600 rounded-xl outline-none"
+                                />
+                                <p class="text-[11px] sm:text-xs font-bold text-amber-800 mt-1.5 leading-relaxed">
+                                    💡 <b>Ghi nhớ mật khẩu này</b> để bảo vệ điểm số và xác nhận khi muốn đặt lại hồ sơ. Nếu sau này quên mật khẩu, bé có thể nhập <code class="bg-amber-200 px-1 rounded font-black text-rose-700">0000</code> để đặt lại (Reset) toàn bộ!
+                                </p>
+                            </div>
+
+                            <div>
+                                <span class="block text-xs font-extrabold text-slate-600 mb-1">Chọn nhanh nhân vật Avatar:</span>
                                 <div class="flex items-center gap-2 flex-wrap">
-                                    <button type="button" onclick="setUnifiedEmojiAvatar('🐯')" class="w-10 h-10 rounded-2xl bg-white hover:bg-purple-100 border-2 border-purple-200 text-2xl">🐯</button>
-                                    <button type="button" onclick="setUnifiedEmojiAvatar('🐰')" class="w-10 h-10 rounded-2xl bg-white hover:bg-purple-100 border-2 border-purple-200 text-2xl">🐰</button>
-                                    <button type="button" onclick="setUnifiedEmojiAvatar('🦁')" class="w-10 h-10 rounded-2xl bg-white hover:bg-purple-100 border-2 border-purple-200 text-2xl">🦁</button>
-                                    <button type="button" onclick="setUnifiedEmojiAvatar('🦄')" class="w-10 h-10 rounded-2xl bg-white hover:bg-purple-100 border-2 border-purple-200 text-2xl">🦄</button>
-                                    <button type="button" onclick="setUnifiedEmojiAvatar('🦖')" class="w-10 h-10 rounded-2xl bg-white hover:bg-purple-100 border-2 border-purple-200 text-2xl">🦖</button>
-                                    <button type="button" onclick="setUnifiedEmojiAvatar('🚀')" class="w-10 h-10 rounded-2xl bg-white hover:bg-purple-100 border-2 border-purple-200 text-2xl">🚀</button>
-                                    <button type="button" onclick="setUnifiedEmojiAvatar('🦸')" class="w-10 h-10 rounded-2xl bg-white hover:bg-purple-100 border-2 border-purple-200 text-2xl">🦸</button>
+                                    <button type="button" onclick="setUnifiedEmojiAvatar('🐯')" class="w-9 h-9 rounded-xl bg-white hover:bg-purple-100 border-2 border-purple-200 text-xl">🐯</button>
+                                    <button type="button" onclick="setUnifiedEmojiAvatar('🐰')" class="w-9 h-9 rounded-xl bg-white hover:bg-purple-100 border-2 border-purple-200 text-xl">🐰</button>
+                                    <button type="button" onclick="setUnifiedEmojiAvatar('🦁')" class="w-9 h-9 rounded-xl bg-white hover:bg-purple-100 border-2 border-purple-200 text-xl">🦁</button>
+                                    <button type="button" onclick="setUnifiedEmojiAvatar('🦄')" class="w-9 h-9 rounded-xl bg-white hover:bg-purple-100 border-2 border-purple-200 text-xl">🦄</button>
+                                    <button type="button" onclick="setUnifiedEmojiAvatar('🦖')" class="w-9 h-9 rounded-xl bg-white hover:bg-purple-100 border-2 border-purple-200 text-xl">🦖</button>
+                                    <button type="button" onclick="setUnifiedEmojiAvatar('🚀')" class="w-9 h-9 rounded-xl bg-white hover:bg-purple-100 border-2 border-purple-200 text-xl">🚀</button>
+                                    <button type="button" onclick="setUnifiedEmojiAvatar('🦸')" class="w-9 h-9 rounded-xl bg-white hover:bg-purple-100 border-2 border-purple-200 text-xl">🦸</button>
                                 </div>
                             </div>
                         </div>
@@ -220,22 +287,22 @@
                 </div>
 
                 <p id="step2ErrorMsg" class="hidden text-center text-rose-600 font-black text-sm mb-3">
-                    ⚠️ Bé hãy nhập tên của mình trước khi sang bước tiếp theo nhé!
+                    ⚠️ Bé hãy nhập đầy đủ Tên và Mật khẩu (khác 0000) trước khi tiếp tục nhé!
                 </p>
 
                 <div class="flex flex-col sm:flex-row gap-3">
-                    <button type="button" onclick="goToWizardStep(1)" class="btn-3d sm:w-1/3 bg-slate-200 hover:bg-slate-300 text-slate-700 font-black text-base sm:text-lg py-3.5 rounded-2xl">
-                        ⬅️ Chọn lại hình thức
+                    <button type="button" onclick="goToWizardStep(1)" class="btn-3d sm:w-1/3 bg-slate-200 hover:bg-slate-300 text-slate-700 font-black text-base py-3.5 rounded-2xl">
+                        ⬅️ Quay lại
                     </button>
-                    <button type="button" onclick="confirmStep2AndGoStep3()" class="btn-3d flex-1 bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-600 hover:to-indigo-700 text-white font-black text-lg sm:text-xl py-3.5 rounded-2xl">
-                        Tiếp tục sang Bước 3 ➡️
+                    <button type="button" onclick="confirmStep2CreateProfileAndGoStep3()" class="btn-3d flex-1 bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-600 hover:to-indigo-700 text-white font-black text-lg sm:text-xl py-3.5 rounded-2xl">
+                        Lưu Hồ Sơ &amp; Vào Phòng Chờ ➡️
                     </button>
                 </div>
             </div>
 
-            <!-- TRANG 3: GỢI Ý & THIẾT LẬP -->
+            <!-- TRANG 3: PHÒNG CHỜ & THIẾT LẬP CHUYÊN ĐỀ (KHÔNG HỎI LẠI TÊN SAU KHI ĐẤU XONG) -->
             <div id="wizardStep3" class="hidden animate-pop">
-                <div class="flex items-center justify-between gap-3 bg-slate-50 border-2 border-slate-200 rounded-2xl px-4 py-2.5 mb-4">
+                <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-50 border-2 border-slate-200 rounded-2xl px-4 py-2.5 mb-4">
                     <div class="flex items-center gap-3">
                         <div id="step3SummaryAvatar" class="w-11 h-11 rounded-full bg-white border-3 border-purple-500 overflow-hidden flex items-center justify-center text-2xl shadow">
                             🐯
@@ -245,9 +312,14 @@
                             <div id="step3SummaryMode" class="text-xs font-extrabold text-purple-700">Chế độ: Tự Ôn Tập 1 Mình</div>
                         </div>
                     </div>
-                    <button type="button" onclick="goToWizardStep(2)" class="text-xs font-black text-sky-600 hover:text-sky-800 underline">
-                        ✎ Sửa tên / Avatar
-                    </button>
+                    <div class="flex items-center gap-2">
+                        <button id="step3StickerBookBtn" type="button" onclick="openSoloStickerBook()" class="hidden bg-amber-500 hover:bg-amber-600 text-white text-xs font-black px-3 py-1.5 rounded-full shadow">
+                            🎁 Sticker: <span id="soloSetupStickerCount">0/62</span>
+                        </button>
+                        <button type="button" onclick="promptResetAndRenameProfile()" class="bg-rose-50 hover:bg-rose-100 border border-rose-300 text-rose-700 text-xs font-black px-3 py-1.5 rounded-full" title="Cần nhập mật khẩu đã tạo để đặt tên lại & xóa dữ liệu cũ">
+                            🔄 Đặt tên lại (Reset)
+                        </button>
+                    </div>
                 </div>
 
                 <!-- 3A. TỰ ÔN TẬP -->
@@ -274,8 +346,8 @@
                     </div>
 
                     <div class="flex flex-col sm:flex-row gap-3">
-                        <button type="button" onclick="goToWizardStep(2)" class="btn-3d sm:w-1/3 bg-slate-200 hover:bg-slate-300 text-slate-700 font-black text-base py-3.5 rounded-2xl">
-                            ⬅️ Quay lại
+                        <button type="button" onclick="goToWizardStep(1)" class="btn-3d sm:w-1/3 bg-slate-200 hover:bg-slate-300 text-slate-700 font-black text-base py-3.5 rounded-2xl">
+                            ⬅️ Đổi hình thức chơi
                         </button>
                         <button type="button" onclick="startSoloPractice()" class="btn-3d flex-1 bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 hover:from-amber-600 hover:to-rose-600 text-white font-black text-lg sm:text-xl py-3.5 rounded-2xl flex items-center justify-center gap-2 shadow-xl">
                             <span>🎯</span>
@@ -336,8 +408,8 @@
                     </div>
 
                     <div class="flex flex-col sm:flex-row gap-3">
-                        <button type="button" onclick="goToWizardStep(2)" class="btn-3d sm:w-1/3 bg-slate-200 hover:bg-slate-300 text-slate-700 font-black text-base py-3.5 rounded-2xl">
-                            ⬅️ Quay lại
+                        <button type="button" onclick="goToWizardStep(1)" class="btn-3d sm:w-1/3 bg-slate-200 hover:bg-slate-300 text-slate-700 font-black text-base py-3.5 rounded-2xl">
+                            ⬅️ Đổi hình thức chơi
                         </button>
                         <button type="button" onclick="startBattleMatch()" class="btn-3d flex-1 bg-gradient-to-r from-emerald-500 via-teal-500 to-sky-500 hover:from-emerald-600 hover:to-sky-600 text-white font-black text-lg sm:text-xl py-3.5 rounded-2xl flex items-center justify-center gap-2 shadow-xl">
                             <span>🤖</span>
@@ -347,7 +419,7 @@
                     </div>
                 </div>
 
-                <!-- 3C. GHÉP ĐÔI NGẪU NHIÊN & MÃ PHÒNG 2 MÁY -->
+                <!-- 3C. PHÒNG CHỜ GHÉP ĐÔI NGẪU NHIÊN & MÃ PHÒNG 2 MÁY -->
                 <div id="step3OnlineOptions" class="hidden">
                     <div class="bg-gradient-to-r from-amber-50 via-yellow-50 to-emerald-50 border-3 border-amber-400 rounded-3xl p-4 mb-4 shadow-sm">
                         <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
@@ -435,8 +507,8 @@
 
                     <p id="onlineErrorMsg" class="hidden text-center text-rose-600 font-black text-sm mb-3"></p>
 
-                    <button type="button" onclick="leaveRandomMatchmakingLobby(); goToWizardStep(2);" class="btn-3d w-full bg-slate-200 hover:bg-slate-300 text-slate-700 font-black text-base py-3 rounded-2xl">
-                        ⬅️ Quay lại sửa tên / Avatar
+                    <button type="button" onclick="leaveRandomMatchmakingLobby(); goToWizardStep(1);" class="btn-3d w-full bg-slate-200 hover:bg-slate-300 text-slate-700 font-black text-base py-3 rounded-2xl">
+                        ⬅️ Quay lại chọn hình thức chơi
                     </button>
                 </div>
             </div>
@@ -479,7 +551,7 @@
                 <button id="soloBgmBtn" onclick="toggleBGM()" class="bg-pink-100 hover:bg-pink-200 border border-pink-300 text-pink-700 text-xs font-black px-2.5 py-1.5 rounded-xl">🎵</button>
                 <button id="soloSfxBtn" onclick="toggleSound()" class="bg-sky-100 hover:bg-sky-200 border border-sky-300 text-sky-700 text-xs font-black px-2.5 py-1.5 rounded-xl">🔊</button>
                 <button onclick="exitSoloToSetup()" class="bg-slate-100 hover:bg-rose-100 border border-slate-300 text-slate-700 hover:text-rose-700 text-xs font-black px-2.5 py-1.5 rounded-xl">
-                    🏠 Đổi chế độ
+                    🏠 Phòng chờ
                 </button>
             </div>
         </header>
@@ -694,8 +766,8 @@
                     <button id="sfxBtn" onclick="toggleSound()" class="bg-sky-100 hover:bg-sky-200 border border-sky-300 text-sky-700 text-xs font-black px-2 py-1 rounded-xl" title="Bật/tắt hiệu ứng âm thanh">
                         🔊
                     </button>
-                    <button onclick="returnToSetupScreen()" class="bg-slate-100 hover:bg-rose-100 border border-slate-300 text-slate-700 hover:text-rose-700 text-xs font-black px-2.5 py-1 rounded-xl" title="Đổi chế độ">
-                        ⚙️ Đổi chế độ
+                    <button onclick="returnToLobbyWithoutRenaming()" class="bg-slate-100 hover:bg-rose-100 border border-slate-300 text-slate-700 hover:text-rose-700 text-xs font-black px-2.5 py-1 rounded-xl" title="Quay lại phòng chờ">
+                        🏠 Phòng chờ
                     </button>
                 </div>
             </div>
@@ -892,7 +964,7 @@
         </div>
     </div>
 
-    <!-- MÀN HÌNH VINH DANH CHUNG CUỘC & HỎI ĐẤU TIẾP / HỦY GHÉP ĐÔI -->
+    <!-- MÀN HÌNH VINH DANH CHUNG CUỘC & HỎI ĐẤU TIẾP / QUAY LẠI PHÒNG CHỜ -->
     <div id="finalWinnerModal" class="fixed inset-0 bg-slate-900/85 backdrop-blur-md z-50 hidden items-center justify-center p-3 sm:p-6">
         <div class="bg-white rounded-[2.5rem] border-4 border-amber-400 max-w-3xl w-full p-6 sm:p-8 text-center shadow-2xl relative overflow-hidden animate-pop max-h-[95vh] overflow-y-auto">
             <span class="inline-block bg-amber-100 text-amber-800 border-2 border-amber-300 font-black text-xs sm:text-sm px-4 py-1 rounded-full mb-2">
@@ -932,8 +1004,8 @@
                 <button id="rematchBtn" onclick="requestOrStartRematch()" class="btn-3d flex-1 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white font-black text-lg py-3.5 rounded-2xl">
                     🔄 Đấu Tiếp Trận Mới
                 </button>
-                <button id="cancelPairHomeBtn" onclick="cancelPairingAndGoHome()" class="btn-3d flex-1 bg-rose-500 hover:bg-rose-600 text-white font-black text-lg py-3.5 rounded-2xl">
-                    🏠 Hủy Ghép Đôi &amp; Về Màn Hình Chính
+                <button id="cancelPairHomeBtn" onclick="cancelPairingAndReturnLobby()" class="btn-3d flex-1 bg-rose-500 hover:bg-rose-600 text-white font-black text-lg py-3.5 rounded-2xl">
+                    🏠 Quay Lại Phòng Chờ
                 </button>
             </div>
         </div>
@@ -945,7 +1017,7 @@
     </footer>
 
     <script>
-        const STORAGE_KEY = 'toan_lop1_standalone_apk_v4';
+        const STORAGE_KEY = 'toan_lop1_standalone_apk_v5_auth';
         const P2P_PREFIX = 'vn-toan1-p2p-room-';
         const LOBBY_SLOT_PREFIX = 'vn-toan1-public-lobby-';
         const LOBBY_MAX_SLOTS = 6;
@@ -1058,9 +1130,12 @@
         const battleState = {
             mode: 'solo',
             wizardStep: 1,
+            isAuthenticated: false,
+            isResettingProfile: false,
+            lockPurpose: 'startup', // 'startup' | 'reset_profile'
             roomCode: '',
             mySlot: 1,
-            myProfile: { name: '', avatarType: 'emoji', avatarData: '🐯' },
+            myProfile: { name: '', password: '', avatarType: 'emoji', avatarData: '🐯' },
             bossDifficulty: 'medium',
             bossTimerId: null,
             bossProgressTimerId: null,
@@ -1178,11 +1253,12 @@
                 }));
             } catch (e) {}
             updateMatchHistoryBadges();
+            updateActiveProfileChipUI();
         }
 
         function loadPlayersPreset() {
             try {
-                const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('toan_lop1_standalone_apk_v3');
+                const raw = localStorage.getItem(STORAGE_KEY);
                 if (!raw) return;
                 const data = JSON.parse(raw);
                 if (data.myProfile) battleState.myProfile = data.myProfile;
@@ -1191,11 +1267,6 @@
                 if (data.p1) Object.assign(battleState.p1, data.p1);
                 if (data.bossDifficulty && BOSS_LEVELS[data.bossDifficulty]) {
                     battleState.bossDifficulty = data.bossDifficulty;
-                }
-                if (!battleState.myProfile.name && (battleState.solo.name || battleState.p1.name)) {
-                    battleState.myProfile.name = battleState.solo.name || battleState.p1.name;
-                    battleState.myProfile.avatarType = battleState.solo.avatarType || battleState.p1.avatarType;
-                    battleState.myProfile.avatarData = battleState.solo.avatarData || battleState.p1.avatarData;
                 }
                 if (data.topic) {
                     const topicEl = document.getElementById('topicSelect');
@@ -1210,12 +1281,187 @@
             } catch (e) {}
         }
 
+        /* ===================================================================== */
+        /* QUẢN LÝ HỒ SƠ, MẬT KHẨU & RESET TOÀN BỘ KHI XÁC NHẬN MẬT KHẨU       */
+        /* ===================================================================== */
+        function hasRegisteredProfile() {
+            return Boolean(battleState.myProfile && battleState.myProfile.name && battleState.myProfile.name.trim());
+        }
+
+        function wipeAllPlayerDataAndHistory() {
+            battleState.matchHistory = [];
+            battleState.seenSignatures = [];
+            battleState.myProfile = { name: '', password: '', avatarType: 'emoji', avatarData: '🐯' };
+            battleState.solo = {
+                name: '',
+                avatarType: 'emoji',
+                avatarData: '🐯',
+                score: 0,
+                streak: 0,
+                unlockedStickers: [],
+                isTransitioning: false
+            };
+            battleState.p1 = { name: '', avatarType: 'emoji', avatarData: '🐯', score: 0, lockedThisRound: false };
+            battleState.p2 = { name: '', avatarType: 'emoji', avatarData: '🐰', score: 0, lockedThisRound: false };
+            try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+            updateMatchHistoryBadges();
+            updateSoloStickerBadges();
+            updateActiveProfileChipUI();
+        }
+
+        function updateActiveProfileChipUI() {
+            const chip = document.getElementById('activeProfileChip');
+            const hint = document.getElementById('step1WelcomeHint');
+            if (!chip) return;
+
+            if (hasRegisteredProfile() && battleState.isAuthenticated) {
+                chip.classList.remove('hidden');
+                chip.classList.add('flex');
+                document.getElementById('activeChipName').textContent = battleState.myProfile.name;
+                renderAvatarIntoElement(document.getElementById('activeChipAvatar'), battleState.myProfile);
+                if (hint) {
+                    hint.innerHTML = `Chào mừng <b>${battleState.myProfile.name}</b> trở lại! Chọn hình thức để vào thẳng phòng chờ nhé.`;
+                }
+            } else {
+                chip.classList.add('hidden');
+                chip.classList.remove('flex');
+                if (hint) {
+                    hint.innerHTML = `Bé hãy bấm chọn <b>1 trong 3 hình thức</b> dưới đây để bắt đầu nhé!`;
+                }
+            }
+        }
+
+        function openLoginLockModal(purpose = 'startup') {
+            battleState.lockPurpose = purpose;
+            renderAvatarIntoElement(document.getElementById('loginLockAvatar'), battleState.myProfile);
+            document.getElementById('loginPasswordInput').value = '';
+            document.getElementById('loginPasswordError').classList.add('hidden');
+
+            const badgeEl = document.getElementById('loginLockBadge');
+            const titleEl = document.getElementById('loginLockTitle');
+            const subEl = document.getElementById('loginLockSubtitle');
+            const cancelBtn = document.getElementById('loginLockCancelBtn');
+            const submitBtn = document.getElementById('loginLockSubmitBtn');
+
+            if (purpose === 'reset_profile') {
+                badgeEl.textContent = '⚠️ XÁC NHẬN MẬT KHẨU ĐỂ RESET HỒ SƠ';
+                badgeEl.className = 'inline-block bg-rose-100 text-rose-700 font-black text-xs px-3.5 py-1 rounded-full mb-1.5';
+                titleEl.innerHTML = `Đặt lại hồ sơ của <span class="text-rose-600">${battleState.myProfile.name}</span>`;
+                subEl.textContent = 'Vui lòng nhập mật khẩu đã tạo để xác nhận xóa toàn bộ điểm, Sticker, lịch sử cũ và đặt tên mới.';
+                cancelBtn.classList.remove('hidden');
+                submitBtn.textContent = '🔄 Xác Nhận & Đặt Tên Mới';
+                submitBtn.className = 'btn-3d flex-1 bg-gradient-to-r from-rose-500 to-orange-500 hover:from-rose-600 hover:to-orange-600 text-white font-black text-base sm:text-lg py-3.5 rounded-2xl shadow-lg';
+            } else {
+                badgeEl.textContent = '🔐 XÁC NHẬN HỒ SƠ NGƯỜI CHƠI';
+                badgeEl.className = 'inline-block bg-sky-100 text-sky-800 font-black text-xs px-3.5 py-1 rounded-full mb-1.5';
+                titleEl.innerHTML = `Xin chào <span class="text-sky-700">${battleState.myProfile.name}</span>!`;
+                subEl.textContent = 'Nhập mật khẩu cá nhân của bé để tiếp tục giữ nguyên điểm, Sticker và lịch sử thi đấu.';
+                cancelBtn.classList.add('hidden');
+                submitBtn.textContent = '🔓 Mở Khóa & Vào Học Ngay';
+                submitBtn.className = 'btn-3d flex-1 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white font-black text-lg py-3.5 rounded-2xl shadow-lg';
+            }
+
+            const modal = document.getElementById('loginLockModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => document.getElementById('loginPasswordInput').focus(), 100);
+        }
+
+        function closeLoginLockModalForReset() {
+            if (battleState.lockPurpose !== 'reset_profile') return;
+            playClickSound();
+            const modal = document.getElementById('loginLockModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function verifyPlayerLoginPassword() {
+            const inputEl = document.getElementById('loginPasswordInput');
+            const errEl = document.getElementById('loginPasswordError');
+            const entered = inputEl.value.trim();
+
+            if (!entered) {
+                errEl.textContent = '⚠️ Bé hãy nhập mật khẩu của mình nhé!';
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            // Hỗ trợ mã khôi phục 0000 hoặc đúng mật khẩu đã tạo
+            const isResetMasterCode = (entered === '0000');
+            const isValidPassword = (entered === battleState.myProfile.password);
+
+            if (battleState.lockPurpose === 'reset_profile') {
+                if (isValidPassword || isResetMasterCode) {
+                    playClickSound();
+                    wipeAllPlayerDataAndHistory();
+                    battleState.isAuthenticated = true;
+                    battleState.isResettingProfile = true;
+
+                    const modal = document.getElementById('loginLockModal');
+                    modal.classList.add('hidden');
+                    modal.classList.remove('flex');
+
+                    goToWizardStep(2);
+                } else {
+                    playWrongSound();
+                    errEl.textContent = '❌ Mật khẩu chưa đúng! Không thể reset hồ sơ.';
+                    errEl.classList.remove('hidden');
+                    inputEl.classList.add('animate-shake');
+                    setTimeout(() => inputEl.classList.remove('animate-shake'), 420);
+                }
+                return;
+            }
+
+            // Trường hợp mở khóa khi vừa mở ứng dụng (startup)
+            if (isResetMasterCode) {
+                playClickSound();
+                wipeAllPlayerDataAndHistory();
+                battleState.isAuthenticated = true;
+                battleState.isResettingProfile = true;
+
+                const modal = document.getElementById('loginLockModal');
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+
+                goToWizardStep(2);
+                return;
+            }
+
+            if (isValidPassword) {
+                playCorrectSound();
+                battleState.isAuthenticated = true;
+                errEl.classList.add('hidden');
+
+                const modal = document.getElementById('loginLockModal');
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+
+                updateActiveProfileChipUI();
+                goToWizardStep(1);
+            } else {
+                playWrongSound();
+                errEl.textContent = '❌ Mật khẩu chưa đúng! Vui lòng nhập lại.';
+                errEl.classList.remove('hidden');
+                inputEl.classList.add('animate-shake');
+                setTimeout(() => inputEl.classList.remove('animate-shake'), 420);
+            }
+        }
+
+        function promptResetAndRenameProfile() {
+            playClickSound();
+            if (hasRegisteredProfile()) {
+                // Yêu cầu điền mật khẩu đã tạo trước khi cho phép reset & đặt tên mới
+                openLoginLockModal('reset_profile');
+            } else {
+                battleState.isResettingProfile = true;
+                goToWizardStep(2);
+            }
+        }
+
         function updateMatchHistoryBadges() {
             const count = battleState.matchHistory.length;
             const b1 = document.getElementById('setupHistoryBadgeCount');
-            const b2 = document.getElementById('step2HistoryCount');
             if (b1) b1.textContent = count;
-            if (b2) b2.textContent = count;
         }
 
         function recordCompletedMatchHistory() {
@@ -1453,7 +1699,6 @@
 
             peer.on('error', (err) => {
                 if (err.type === 'peer-unavailable') {
-                    // Ô sảnh chờ đang trống khi quét tìm bạn -> bỏ qua bình thường, không hủy kết nối
                     return;
                 }
                 if (err.type === 'unavailable-id' && !rq.myPeer) {
@@ -1612,6 +1857,9 @@
             }
         }
 
+        /* ===================================================================== */
+        /* ĐIỀU HƯỚNG 3 TRANG KHỞI ĐỘNG                                          */
+        /* ===================================================================== */
         function goToWizardStep(stepNum) {
             if (stepNum !== 3 && battleState.randomQueue.active) {
                 leaveRandomMatchmakingLobby();
@@ -1637,22 +1885,15 @@
             });
 
             if (stepNum === 2) {
-                const modeBadges = {
-                    solo: '🎯 Hình thức đã chọn: Tự Ôn Tập 1 Mình (Săn Sticker)',
-                    local: '🤖 Hình thức đã chọn: Thi Đấu Với Boss',
-                    online: '📹 Hình thức đã chọn: Thi 2 Máy & Ghép Đôi Trực Tiếp'
-                };
-                document.getElementById('step2ModeBadge').textContent = modeBadges[battleState.mode] || modeBadges.solo;
-
-                const stickerBtn = document.getElementById('step2StickerBookBtn');
-                if (battleState.mode === 'solo') {
-                    stickerBtn.classList.remove('hidden');
-                    updateSoloStickerBadges();
+                const warnEl = document.getElementById('step2ResetWarningBanner');
+                if (battleState.isResettingProfile) {
+                    warnEl.classList.remove('hidden');
                 } else {
-                    stickerBtn.classList.add('hidden');
+                    warnEl.classList.add('hidden');
                 }
 
-                document.getElementById('unifiedNameInput').value = battleState.myProfile.name || '';
+                document.getElementById('unifiedNameInput').value = '';
+                document.getElementById('createPasswordInput').value = '';
                 renderAvatarIntoElement(document.getElementById('step2AvatarPreview'), battleState.myProfile);
                 document.getElementById('step2ErrorMsg').classList.add('hidden');
                 setTimeout(() => document.getElementById('unifiedNameInput').focus(), 80);
@@ -1662,11 +1903,19 @@
                 const modeLabels = {
                     solo: '🎯 Chế độ: Tự Ôn Tập 1 Mình',
                     local: '🤖 Chế độ: Thi Đấu Với Boss',
-                    online: '📹 Chế độ: Thi 2 Máy & Ghép Đôi'
+                    online: '📹 Chế độ: Phòng Chờ Thi 2 Máy & Ghép Đôi'
                 };
                 renderAvatarIntoElement(document.getElementById('step3SummaryAvatar'), battleState.myProfile);
                 document.getElementById('step3SummaryName').textContent = battleState.myProfile.name;
                 document.getElementById('step3SummaryMode').textContent = modeLabels[battleState.mode] || '';
+
+                const stickerBtn = document.getElementById('step3StickerBookBtn');
+                if (battleState.mode === 'solo') {
+                    stickerBtn.classList.remove('hidden');
+                    updateSoloStickerBadges();
+                } else {
+                    stickerBtn.classList.add('hidden');
+                }
 
                 document.getElementById('step3SoloOptions').classList.toggle('hidden', battleState.mode !== 'solo');
                 document.getElementById('step3BossOptions').classList.toggle('hidden', battleState.mode !== 'local');
@@ -1674,10 +1923,16 @@
             }
         }
 
-        function chooseModeAndGoStep2(mode) {
+        function chooseModeFromStep1(mode) {
             playClickSound();
             battleState.mode = mode;
-            goToWizardStep(2);
+
+            if (hasRegisteredProfile() && battleState.isAuthenticated) {
+                goToWizardStep(3);
+            } else {
+                battleState.isResettingProfile = false;
+                goToWizardStep(2);
+            }
         }
 
         function handleUnifiedAvatarUpload(event) {
@@ -1686,12 +1941,7 @@
             compressImageFile(file, 180, (dataUrl) => {
                 battleState.myProfile.avatarType = 'image';
                 battleState.myProfile.avatarData = dataUrl;
-                battleState.solo.avatarType = 'image';
-                battleState.solo.avatarData = dataUrl;
-                battleState.p1.avatarType = 'image';
-                battleState.p1.avatarData = dataUrl;
                 renderAvatarIntoElement(document.getElementById('step2AvatarPreview'), battleState.myProfile);
-                savePlayersPreset();
                 playClickSound();
             });
         }
@@ -1700,29 +1950,48 @@
             playClickSound();
             battleState.myProfile.avatarType = 'emoji';
             battleState.myProfile.avatarData = emoji;
-            battleState.solo.avatarType = 'emoji';
-            battleState.solo.avatarData = emoji;
-            battleState.p1.avatarType = 'emoji';
-            battleState.p1.avatarData = emoji;
             renderAvatarIntoElement(document.getElementById('step2AvatarPreview'), battleState.myProfile);
-            savePlayersPreset();
         }
 
-        function confirmStep2AndGoStep3() {
+        function confirmStep2CreateProfileAndGoStep3() {
             const nameVal = document.getElementById('unifiedNameInput').value.trim();
+            const passVal = document.getElementById('createPasswordInput').value.trim();
             const errEl = document.getElementById('step2ErrorMsg');
+
             if (!nameVal) {
+                errEl.textContent = '⚠️ Bé hãy nhập tên của mình trước khi tiếp tục nhé!';
+                errEl.classList.remove('hidden');
+                return;
+            }
+            if (!passVal || passVal === '0000') {
+                errEl.textContent = '⚠️ Bé hãy tạo mật khẩu riêng (khác 0000, vì 0000 dùng để reset khi quên)!';
                 errEl.classList.remove('hidden');
                 return;
             }
             errEl.classList.add('hidden');
             playClickSound();
 
-            battleState.myProfile.name = nameVal;
-            battleState.solo.name = nameVal;
-            battleState.p1.name = nameVal;
-            savePlayersPreset();
+            const chosenAvatarType = battleState.myProfile.avatarType;
+            const chosenAvatarData = battleState.myProfile.avatarData;
 
+            wipeAllPlayerDataAndHistory();
+
+            battleState.myProfile = {
+                name: nameVal,
+                password: passVal,
+                avatarType: chosenAvatarType,
+                avatarData: chosenAvatarData
+            };
+            battleState.solo.name = nameVal;
+            battleState.solo.avatarType = chosenAvatarType;
+            battleState.solo.avatarData = chosenAvatarData;
+            battleState.p1.name = nameVal;
+            battleState.p1.avatarType = chosenAvatarType;
+            battleState.p1.avatarData = chosenAvatarData;
+            battleState.isAuthenticated = true;
+            battleState.isResettingProfile = false;
+
+            savePlayersPreset();
             goToWizardStep(3);
         }
 
@@ -1808,7 +2077,7 @@
             document.getElementById('soloScreen').classList.add('hidden');
             document.getElementById('soloScreen').classList.remove('flex');
             document.getElementById('setupScreen').classList.remove('hidden');
-            goToWizardStep(1);
+            goToWizardStep(3);
         }
 
         function loadNextSoloQuestion() {
@@ -2142,7 +2411,7 @@
         function handlePartnerCancelledPairing() {
             const finalModal = document.getElementById('finalWinnerModal');
             if (!finalModal.classList.contains('hidden')) {
-                document.getElementById('onlineRematchBanner').textContent = '⚠️ Đối thủ đã hủy ghép đôi và thoát về màn hình chính!';
+                document.getElementById('onlineRematchBanner').textContent = '⚠️ Đối thủ đã rời phòng và quay lại sảnh chờ!';
                 document.getElementById('rematchBtn').disabled = true;
                 document.getElementById('rematchBtn').classList.add('opacity-40');
             } else {
@@ -3794,6 +4063,9 @@
             });
         }
 
+        /* ===================================================================== */
+        /* MÀN HÌNH KẾT THÚC VÒNG ĐẤU: ĐẤU TIẾP HOẶC QUAY LẠI PHÒNG CHỜ         */
+        /* ===================================================================== */
         function showFinalWinnerScreen() {
             playCorrectSound();
             launchConfetti(160);
@@ -3898,15 +4170,15 @@
             loadRound(1);
         }
 
-        function cancelPairingAndGoHome() {
+        function cancelPairingAndReturnLobby() {
             playClickSound();
             if (battleState.mode === 'online') {
                 sendP2pPacket({ type: 'CANCEL_PAIRING' });
             }
-            returnToSetupScreen();
+            returnToLobbyWithoutRenaming();
         }
 
-        function returnToSetupScreen() {
+        function returnToLobbyWithoutRenaming() {
             playClickSound();
             stopQuestionTimer();
             stopBossTimers();
@@ -3917,12 +4189,27 @@
             document.getElementById('battleScreen').classList.add('hidden');
             document.getElementById('battleScreen').classList.remove('flex');
             document.getElementById('setupScreen').classList.remove('hidden');
-            goToWizardStep(1);
+
+            if (hasRegisteredProfile() && battleState.isAuthenticated) {
+                goToWizardStep(3);
+            } else {
+                goToWizardStep(1);
+            }
         }
 
         document.getElementById('unifiedNameInput').addEventListener('keydown', function (e) {
             if (e.key === 'Enter') {
-                confirmStep2AndGoStep3();
+                document.getElementById('createPasswordInput').focus();
+            }
+        });
+        document.getElementById('createPasswordInput').addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') {
+                confirmStep2CreateProfileAndGoStep3();
+            }
+        });
+        document.getElementById('loginPasswordInput').addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') {
+                verifyPlayerLoginPassword();
             }
         });
 
@@ -3931,7 +4218,15 @@
             selectBossDifficulty(battleState.bossDifficulty);
             updateSoloStickerBadges();
             updateMatchHistoryBadges();
-            goToWizardStep(1);
+
+            if (hasRegisteredProfile()) {
+                battleState.isAuthenticated = false;
+                goToWizardStep(1);
+                openLoginLockModal('startup');
+            } else {
+                battleState.isAuthenticated = true;
+                goToWizardStep(1);
+            }
         };
     </script>
 </body>
