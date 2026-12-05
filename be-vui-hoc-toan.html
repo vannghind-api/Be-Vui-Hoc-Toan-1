@@ -1,0 +1,3232 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0284C7">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Đấu Trường Toán Lớp 1 - Tự Ôn Tập & Thi Đối Kháng P2P</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+
+    <style>
+        html, body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #E0F2FE 0%, #FEF3C7 50%, #FCE7F3 100%);
+            min-height: 100vh;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            overflow-x: hidden;
+        }
+        .btn-3d {
+            transition: all 0.12s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 5px 0 rgba(0, 0, 0, 0.18);
+        }
+        .btn-3d:active:not(:disabled) {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.18);
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+        .animate-shake { animation: shake 0.42s ease-in-out; }
+        @keyframes bouncePop {
+            0% { transform: scale(0.8); opacity: 0; }
+            60% { transform: scale(1.06); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop { animation: bouncePop 0.36s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+        .animate-float { animation: float 3s ease-in-out infinite; }
+        @keyframes spinSlow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .animate-spin-slow { animation: spinSlow 10s linear infinite; }
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.55); }
+            50% { box-shadow: 0 0 0 12px rgba(245, 158, 11, 0); }
+        }
+        .animate-pulse-glow { animation: pulseGlow 1.8s infinite; }
+        @keyframes countdownZoom {
+            0% { transform: scale(0.35); opacity: 0; }
+            55% { transform: scale(1.15); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-countdown { animation: countdownZoom 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.4); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: #93C5FD; border-radius: 10px; }
+    </style>
+</head>
+<body class="text-slate-800 flex flex-col min-h-screen">
+
+    <canvas id="confettiCanvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
+
+    <!-- ========================================================================= -->
+    <!-- KHU VỰC KHỞI ĐỘNG 3 TRANG (TRANG 1 -> TRANG 2 -> TRANG 3)                 -->
+    <!-- ========================================================================= -->
+    <div id="setupScreen" class="flex-1 w-full flex flex-col items-center justify-center p-3 sm:p-5">
+        <div class="w-full max-w-4xl bg-white/95 backdrop-blur-md rounded-[2.2rem] border-4 border-sky-400 shadow-2xl p-5 sm:p-8 animate-pop">
+            
+            <!-- Thanh chỉ báo 3 bước trang khởi động -->
+            <div class="flex items-center justify-center gap-2 sm:gap-3 mb-5">
+                <div id="stepPill1" class="px-3 py-1 rounded-full text-xs sm:text-sm font-black bg-sky-600 text-white shadow-sm">
+                    1. Hình thức chơi
+                </div>
+                <span class="text-slate-300 font-black">➔</span>
+                <div id="stepPill2" class="px-3 py-1 rounded-full text-xs sm:text-sm font-black bg-slate-100 text-slate-400">
+                    2. Tên &amp; Avatar bé
+                </div>
+                <span class="text-slate-300 font-black">➔</span>
+                <div id="stepPill3" class="px-3 py-1 rounded-full text-xs sm:text-sm font-black bg-slate-100 text-slate-400">
+                    3. Chuyên đề &amp; Bắt đầu
+                </div>
+            </div>
+
+            <!-- TRANG 1: CHỌN 1 TRONG 3 HÌNH THỨC CHƠI -->
+            <div id="wizardStep1" class="animate-pop">
+                <div class="text-center mb-6">
+                    <span class="inline-block bg-gradient-to-r from-amber-400 to-orange-500 text-white font-black text-xs sm:text-sm px-4 py-1 rounded-full shadow mb-2">
+                        🌟 TOÁN LỚP 1 — CHUẨN PHẠM VI 10 🌟
+                    </span>
+                    <h1 class="text-2xl sm:text-4xl font-black text-sky-800">Bé Vui Học Toán Lớp 1</h1>
+                    <p class="text-xs sm:text-base font-bold text-slate-500 mt-1">
+                        Bé hãy bấm chọn <b>1 trong 3 hình thức</b> dưới đây để bắt đầu nhé!
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
+                    <button type="button" onclick="chooseModeAndGoStep2('solo')" class="btn-3d bg-gradient-to-b from-amber-50 to-orange-100 hover:from-amber-100 hover:to-orange-200 border-4 border-amber-400 rounded-3xl p-5 text-center flex flex-col items-center justify-between gap-3 group">
+                        <div class="w-20 h-20 rounded-3xl bg-amber-500 text-white text-5xl flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform">
+                            🎯
+                        </div>
+                        <div>
+                            <h2 class="text-xl sm:text-2xl font-black text-amber-900">Tự Ôn Tập 1 Mình</h2>
+                            <p class="text-xs sm:text-sm font-bold text-amber-800/80 mt-1.5 leading-relaxed">
+                                Tự luyện tập cả 6 chuyên đề Toán lớp 1 và mở khóa kho 62 Sticker khi đạt chuỗi 3 câu đúng!
+                            </p>
+                        </div>
+                        <span class="w-full py-2.5 rounded-2xl bg-amber-500 text-white font-black text-sm shadow">
+                            Chọn hình thức này ➡️
+                        </span>
+                    </button>
+
+                    <button type="button" onclick="chooseModeAndGoStep2('local')" class="btn-3d bg-gradient-to-b from-purple-50 to-violet-100 hover:from-purple-100 hover:to-violet-200 border-4 border-purple-400 rounded-3xl p-5 text-center flex flex-col items-center justify-between gap-3 group">
+                        <div class="w-20 h-20 rounded-3xl bg-purple-600 text-white text-5xl flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform">
+                            🤖
+                        </div>
+                        <div>
+                            <h2 class="text-xl sm:text-2xl font-black text-purple-900">Thi Đấu Với Boss</h2>
+                            <p class="text-xs sm:text-sm font-bold text-purple-800/80 mt-1.5 leading-relaxed">
+                                Tranh tài tốc độ tính nhẩm cùng các Boss thông minh để rèn phản xạ và phá kỷ lục bản thân!
+                            </p>
+                        </div>
+                        <span class="w-full py-2.5 rounded-2xl bg-purple-600 text-white font-black text-sm shadow">
+                            Chọn hình thức này ➡️
+                        </span>
+                    </button>
+
+                    <button type="button" onclick="chooseModeAndGoStep2('online')" class="btn-3d bg-gradient-to-b from-emerald-50 to-teal-100 hover:from-emerald-100 hover:to-teal-200 border-4 border-emerald-400 rounded-3xl p-5 text-center flex flex-col items-center justify-between gap-3 group">
+                        <div class="w-20 h-20 rounded-3xl bg-emerald-600 text-white text-5xl flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform">
+                            📹
+                        </div>
+                        <div>
+                            <h2 class="text-xl sm:text-2xl font-black text-emerald-900">Thi 2 Máy (Video)</h2>
+                            <p class="text-xs sm:text-sm font-bold text-emerald-800/80 mt-1.5 leading-relaxed">
+                                Kết nối trực tiếp 2 điện thoại qua mã phòng 4 số, vừa thi đối kháng vừa bật Mic &amp; Camera trò chuyện!
+                            </p>
+                        </div>
+                        <span class="w-full py-2.5 rounded-2xl bg-emerald-600 text-white font-black text-sm shadow">
+                            Chọn hình thức này ➡️
+                        </span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- TRANG 2: NHẬP THÔNG TIN TÊN BÉ & CHỌN / TẢI ẢNH AVATAR -->
+            <div id="wizardStep2" class="hidden animate-pop">
+                <div class="text-center mb-5">
+                    <span id="step2ModeBadge" class="inline-block bg-purple-100 text-purple-800 border border-purple-300 font-black text-xs sm:text-sm px-4 py-1 rounded-full mb-1.5">
+                        🎯 Hình thức: Tự Ôn Tập 1 Mình
+                    </span>
+                    <h2 class="text-2xl sm:text-3xl font-black text-slate-800">Thông Tin Của Bé Thí Sinh</h2>
+                    <p class="text-xs sm:text-sm font-bold text-slate-500 mt-1">
+                        Nhập tên của bé và chọn hình đại diện (hoặc chụp/tải ảnh chân dung làm Avatar tính điểm)
+                    </p>
+                </div>
+
+                <div class="bg-gradient-to-br from-purple-50 via-sky-50 to-amber-50 border-4 border-purple-300 rounded-3xl p-5 sm:p-6 mb-5 shadow-inner">
+                    <div class="flex flex-col sm:flex-row items-center gap-5">
+                        <div class="flex flex-col items-center shrink-0">
+                            <div id="step2AvatarPreview" class="w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-white border-4 border-purple-500 shadow-lg flex items-center justify-center overflow-hidden text-6xl">
+                                🐯
+                            </div>
+                            <label class="btn-3d mt-3 cursor-pointer bg-purple-600 hover:bg-purple-700 text-white text-xs sm:text-sm font-black px-4 py-2 rounded-2xl flex items-center gap-1.5 shadow">
+                                <span>📷</span>
+                                <span>Tải / Chụp ảnh Avatar</span>
+                                <input type="file" accept="image/*" class="hidden" onchange="handleUnifiedAvatarUpload(event)">
+                            </label>
+                        </div>
+
+                        <div class="flex-1 w-full">
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                                <label for="unifiedNameInput" class="text-sm sm:text-base font-black text-purple-950">
+                                    ✏️ Nhập tên của bé:
+                                </label>
+                                <button id="step2StickerBookBtn" type="button" onclick="openSoloStickerBook()" class="hidden bg-amber-500 hover:bg-amber-600 text-white text-xs font-black px-3 py-1 rounded-full shadow">
+                                    🎁 Bộ sưu tập Sticker: <span id="soloSetupStickerCount">0/62</span>
+                                </button>
+                            </div>
+                            <input
+                                id="unifiedNameInput"
+                                type="text"
+                                maxlength="24"
+                                placeholder="Ví dụ: Nguyễn Minh Khang..."
+                                class="w-full px-4 py-3 text-lg sm:text-xl font-extrabold text-slate-800 bg-white border-4 border-purple-300 focus:border-purple-600 rounded-2xl outline-none shadow-sm"
+                            />
+                            <div class="mt-3">
+                                <span class="block text-xs font-extrabold text-slate-600 mb-1.5">Hoặc bấm chọn nhanh nhân vật dễ thương:</span>
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <button type="button" onclick="setUnifiedEmojiAvatar('🐯')" class="w-10 h-10 rounded-2xl bg-white hover:bg-purple-100 border-2 border-purple-200 text-2xl">🐯</button>
+                                    <button type="button" onclick="setUnifiedEmojiAvatar('🐰')" class="w-10 h-10 rounded-2xl bg-white hover:bg-purple-100 border-2 border-purple-200 text-2xl">🐰</button>
+                                    <button type="button" onclick="setUnifiedEmojiAvatar('🦁')" class="w-10 h-10 rounded-2xl bg-white hover:bg-purple-100 border-2 border-purple-200 text-2xl">🦁</button>
+                                    <button type="button" onclick="setUnifiedEmojiAvatar('🦄')" class="w-10 h-10 rounded-2xl bg-white hover:bg-purple-100 border-2 border-purple-200 text-2xl">🦄</button>
+                                    <button type="button" onclick="setUnifiedEmojiAvatar('🦖')" class="w-10 h-10 rounded-2xl bg-white hover:bg-purple-100 border-2 border-purple-200 text-2xl">🦖</button>
+                                    <button type="button" onclick="setUnifiedEmojiAvatar('🚀')" class="w-10 h-10 rounded-2xl bg-white hover:bg-purple-100 border-2 border-purple-200 text-2xl">🚀</button>
+                                    <button type="button" onclick="setUnifiedEmojiAvatar('🦸')" class="w-10 h-10 rounded-2xl bg-white hover:bg-purple-100 border-2 border-purple-200 text-2xl">🦸</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <p id="step2ErrorMsg" class="hidden text-center text-rose-600 font-black text-sm mb-3">
+                    ⚠️ Bé hãy nhập tên của mình trước khi sang bước tiếp theo nhé!
+                </p>
+
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <button type="button" onclick="goToWizardStep(1)" class="btn-3d sm:w-1/3 bg-slate-200 hover:bg-slate-300 text-slate-700 font-black text-base sm:text-lg py-3.5 rounded-2xl">
+                        ⬅️ Chọn lại hình thức
+                    </button>
+                    <button type="button" onclick="confirmStep2AndGoStep3()" class="btn-3d flex-1 bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-600 hover:to-indigo-700 text-white font-black text-lg sm:text-xl py-3.5 rounded-2xl">
+                        Tiếp tục sang Bước 3 ➡️
+                    </button>
+                </div>
+            </div>
+
+            <!-- TRANG 3: HIỂN THỊ CÁC THÔNG TIN GỢI Ý & THIẾT LẬP CÒN LẠI -->
+            <div id="wizardStep3" class="hidden animate-pop">
+                <div class="flex items-center justify-between gap-3 bg-slate-50 border-2 border-slate-200 rounded-2xl px-4 py-2.5 mb-4">
+                    <div class="flex items-center gap-3">
+                        <div id="step3SummaryAvatar" class="w-11 h-11 rounded-full bg-white border-3 border-purple-500 overflow-hidden flex items-center justify-center text-2xl shadow">
+                            🐯
+                        </div>
+                        <div>
+                            <div id="step3SummaryName" class="text-base font-black text-slate-800">Minh Khang</div>
+                            <div id="step3SummaryMode" class="text-xs font-extrabold text-purple-700">Chế độ: Tự Ôn Tập 1 Mình</div>
+                        </div>
+                    </div>
+                    <button type="button" onclick="goToWizardStep(2)" class="text-xs font-black text-sky-600 hover:text-sky-800 underline">
+                        ✎ Sửa tên / Avatar
+                    </button>
+                </div>
+
+                <!-- 3A. TÙY CHỌN & GỢI Ý CHO CHẾ ĐỘ TỰ ÔN TẬP 1 MÌNH -->
+                <div id="step3SoloOptions" class="hidden">
+                    <div class="bg-amber-50 border-2 border-amber-300 rounded-3xl p-4 sm:p-5 mb-4">
+                        <label for="soloTopicSelect" class="block text-sm sm:text-base font-black text-amber-950 mb-2">
+                            📚 Chọn chuyên đề Toán lớp 1 bé muốn ôn tập hôm nay:
+                        </label>
+                        <select id="soloTopicSelect" class="w-full px-4 py-3 rounded-2xl bg-white border-3 border-amber-300 font-extrabold text-sm sm:text-base text-slate-800 outline-none">
+                            <option value="mixed">🎲 Tổng Hợp Cả 6 Chuyên Đề (Khuyên dùng)</option>
+                            <option value="counting">🔢 Chuyên đề 1: Đếm &amp; Viết Số (Phạm vi 10)</option>
+                            <option value="compare">⚖️ Chuyên đề 2: So Sánh &amp; Tìm Số Lớn/Bé Nhất</option>
+                            <option value="calc10">➕ Chuyên đề 3: Cộng Trừ Phạm Vi 10</option>
+                            <option value="word">📖 Chuyên đề 4: Toán Có Lời Văn</option>
+                            <option value="geometry">🔺 Chuyên đề 5: Hình Học Trực Quan</option>
+                            <option value="logic">🧠 Chuyên đề 6: Toán Tư Duy &amp; Thay Thế Hình (Có Lời Giải)</option>
+                        </select>
+
+                        <div class="mt-3 bg-white/90 border border-amber-200 rounded-2xl p-3 text-xs sm:text-sm font-bold text-slate-600 space-y-1">
+                            <div class="font-black text-amber-800">💡 Gợi ý cách săn thưởng:</div>
+                            <div>• Trả lời đúng <b>3 câu liên tiếp</b> sẽ mở khóa ngay 1 hộp quà Sticker mới trong bộ 62 Sticker.</div>
+                            <div>• Với các câu thuộc <b>Chuyên đề 6 (Toán Tư Duy)</b>, hệ thống sẽ hiện hướng dẫn lời giải từng bước ngay sau khi hoàn tất câu hỏi.</div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row gap-3">
+                        <button type="button" onclick="goToWizardStep(2)" class="btn-3d sm:w-1/3 bg-slate-200 hover:bg-slate-300 text-slate-700 font-black text-base py-3.5 rounded-2xl">
+                            ⬅️ Quay lại
+                        </button>
+                        <button type="button" onclick="startSoloPractice()" class="btn-3d flex-1 bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 hover:from-amber-600 hover:to-rose-600 text-white font-black text-lg sm:text-xl py-3.5 rounded-2xl flex items-center justify-center gap-2 shadow-xl">
+                            <span>🎯</span>
+                            <span>BẮT ĐẦU TỰ ÔN TẬP NGAY</span>
+                            <span>🎁</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 3B. TÙY CHỌN & GỢI Ý CHO CHẾ ĐỘ THI ĐẤU VỚI BOSS -->
+                <div id="step3BossOptions" class="hidden">
+                    <div class="bg-rose-50 border-2 border-rose-300 rounded-3xl p-4 sm:p-5 mb-4">
+                        <span class="block text-sm font-black text-rose-950 mb-2">🤖 Chọn cấp độ Boss thi đấu cùng bé:</span>
+                        <div class="grid grid-cols-3 gap-2.5 mb-3">
+                            <button id="bossLvlEasyBtn" type="button" onclick="selectBossDifficulty('easy')" class="btn-3d py-2.5 px-2 rounded-2xl border-2 border-rose-300 bg-white text-slate-700 font-black text-xs sm:text-sm text-center">
+                                <span class="block text-2xl mb-0.5">🐣</span>
+                                <span>Boss Gà Con</span>
+                                <span class="block text-[11px] font-bold text-slate-400">Chậm rãi (12–16s)</span>
+                            </button>
+                            <button id="bossLvlMediumBtn" type="button" onclick="selectBossDifficulty('medium')" class="btn-3d py-2.5 px-2 rounded-2xl border-2 border-rose-600 bg-rose-600 text-white font-black text-xs sm:text-sm text-center">
+                                <span class="block text-2xl mb-0.5">🦊</span>
+                                <span>Boss Cáo Nhanh</span>
+                                <span class="block text-[11px] font-bold text-rose-100">Vừa sức (8–12s)</span>
+                            </button>
+                            <button id="bossLvlHardBtn" type="button" onclick="selectBossDifficulty('hard')" class="btn-3d py-2.5 px-2 rounded-2xl border-2 border-rose-300 bg-white text-slate-700 font-black text-xs sm:text-sm text-center">
+                                <span class="block text-2xl mb-0.5">🐉</span>
+                                <span>Boss Rồng Lửa</span>
+                                <span class="block text-[11px] font-bold text-slate-400">Siêu tốc (5–8s)</span>
+                            </button>
+                        </div>
+                        <div class="bg-white/90 border border-rose-200 rounded-2xl px-3.5 py-2 text-xs font-bold text-rose-900">
+                            <b id="bossSetupName">Boss Cáo Nhanh Trí</b>: <span id="bossSetupDesc">Tốc độ vừa phải (8–12 giây), tự điều chỉnh nhịp độ để khích lệ bé!</span>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-3.5">
+                            <div class="sm:col-span-2">
+                                <label for="topicSelect" class="block text-xs font-black text-slate-700 mb-1">📚 Chuyên đề thi đấu:</label>
+                                <select id="topicSelect" class="w-full px-3.5 py-2.5 rounded-2xl bg-white border-2 border-amber-300 font-extrabold text-sm text-slate-800 outline-none">
+                                    <option value="mixed">🎲 Tổng Hợp Cả 6 Chuyên Đề (Khuyên dùng)</option>
+                                    <option value="counting">🔢 Chuyên đề 1: Đếm &amp; Viết Số (Phạm vi 10)</option>
+                                    <option value="compare">⚖️ Chuyên đề 2: So Sánh &amp; Tìm Số Lớn/Bé Nhất</option>
+                                    <option value="calc10">➕ Chuyên đề 3: Cộng Trừ Phạm Vi 10</option>
+                                    <option value="word">📖 Chuyên đề 4: Toán Có Lời Văn</option>
+                                    <option value="geometry">🔺 Chuyên đề 5: Hình Học Trực Quan</option>
+                                    <option value="logic">🧠 Chuyên đề 6: Toán Tư Duy &amp; Thay Thế Hình</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="totalRoundsSelect" class="block text-xs font-black text-slate-700 mb-1">🏁 Số câu mỗi trận:</label>
+                                <select id="totalRoundsSelect" class="w-full px-3.5 py-2.5 rounded-2xl bg-white border-2 border-amber-300 font-extrabold text-sm text-slate-800 outline-none">
+                                    <option value="5">5 câu hỏi</option>
+                                    <option value="10" selected>10 câu hỏi</option>
+                                    <option value="15">15 câu hỏi</option>
+                                    <option value="20">20 câu hỏi</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row gap-3">
+                        <button type="button" onclick="goToWizardStep(2)" class="btn-3d sm:w-1/3 bg-slate-200 hover:bg-slate-300 text-slate-700 font-black text-base py-3.5 rounded-2xl">
+                            ⬅️ Quay lại
+                        </button>
+                        <button type="button" onclick="startBattleMatch()" class="btn-3d flex-1 bg-gradient-to-r from-emerald-500 via-teal-500 to-sky-500 hover:from-emerald-600 hover:to-sky-600 text-white font-black text-lg sm:text-xl py-3.5 rounded-2xl flex items-center justify-center gap-2 shadow-xl">
+                            <span>🤖</span>
+                            <span>THÁCH ĐẤU BOSS NGAY</span>
+                            <span>🚀</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 3C. TÙY CHỌN & GỢI Ý CHO CHẾ ĐỘ THI 2 MÁY TRỰC TIẾP P2P -->
+                <div id="step3OnlineOptions" class="hidden">
+                    <div class="bg-emerald-50 border-2 border-emerald-300 rounded-2xl px-4 py-2 mb-3 text-center">
+                        <span class="text-xs font-black text-emerald-800">
+                            💡 Gợi ý: 1 bạn bấm <b>Tạo Mã Phòng 4 Số</b> ở Máy 1, bạn còn lại nhập mã đó ở Máy 2 để đấu trực tiếp &amp; gọi Video!
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                        <div class="bg-purple-50 border-3 border-purple-300 rounded-3xl p-4 flex flex-col justify-between">
+                            <div>
+                                <span class="inline-block bg-purple-600 text-white text-xs font-black px-3 py-1 rounded-full mb-2">
+                                    🟣 MÁY 1 — CHỦ PHÒNG (ĐỘI TÍM)
+                                </span>
+                                <div class="grid grid-cols-2 gap-2 mb-3">
+                                    <div>
+                                        <label class="block text-[11px] font-black text-purple-900 mb-1">Chuyên đề:</label>
+                                        <select id="onlineTopicSelect" class="w-full px-2.5 py-2 rounded-xl bg-white border border-purple-300 font-bold text-xs text-slate-800">
+                                            <option value="mixed">🎲 Tổng hợp</option>
+                                            <option value="counting">🔢 Đếm số</option>
+                                            <option value="compare">⚖️ So sánh</option>
+                                            <option value="calc10">➕ Cộng trừ 10</option>
+                                            <option value="word">📖 Lời văn</option>
+                                            <option value="geometry">🔺 Hình học</option>
+                                            <option value="logic">🧠 Tư duy (≤ 10)</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] font-black text-purple-900 mb-1">Số câu:</label>
+                                        <select id="onlineRoundsSelect" class="w-full px-2.5 py-2 rounded-xl bg-white border border-purple-300 font-bold text-xs text-slate-800">
+                                            <option value="5">5 câu</option>
+                                            <option value="10" selected>10 câu</option>
+                                            <option value="15">15 câu</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <button id="createP2pBtn" type="button" onclick="createP2pRoom()" class="btn-3d w-full bg-purple-600 hover:bg-purple-700 text-white font-black text-base py-3 rounded-2xl">
+                                ➕ Tạo Mã Phòng 4 Số
+                            </button>
+                        </div>
+
+                        <div class="bg-rose-50 border-3 border-rose-300 rounded-3xl p-4 flex flex-col justify-between">
+                            <div>
+                                <span class="inline-block bg-rose-600 text-white text-xs font-black px-3 py-1 rounded-full mb-2">
+                                    🔴 MÁY 2 — KHÁCH (ĐỘI HỒNG)
+                                </span>
+                                <label for="joinRoomCodeInput" class="block text-xs font-black text-rose-900 mb-1">
+                                    Nhập Mã Phòng 4 số từ Máy 1:
+                                </label>
+                                <input
+                                    id="joinRoomCodeInput"
+                                    type="tel"
+                                    maxlength="4"
+                                    placeholder="Ví dụ: 4829"
+                                    class="w-full px-4 py-2 text-center tracking-[0.4em] text-2xl font-black text-rose-700 bg-white border-2 border-rose-300 focus:border-rose-600 rounded-2xl outline-none mb-3"
+                                />
+                            </div>
+
+                            <button id="joinP2pBtn" type="button" onclick="joinP2pRoom()" class="btn-3d w-full bg-rose-600 hover:bg-rose-700 text-white font-black text-base py-3 rounded-2xl">
+                                🚪 Vào Phòng Thi Đấu
+                            </button>
+                        </div>
+                    </div>
+
+                    <p id="onlineErrorMsg" class="hidden text-center text-rose-600 font-black text-sm mb-3"></p>
+
+                    <button type="button" onclick="goToWizardStep(2)" class="btn-3d w-full bg-slate-200 hover:bg-slate-300 text-slate-700 font-black text-base py-3 rounded-2xl">
+                        ⬅️ Quay lại sửa tên / Avatar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 1B. MÀN HÌNH TỰ ÔN TẬP 1 MÌNH -->
+    <div id="soloScreen" class="hidden flex-col justify-between flex-1 w-full p-2.5 sm:p-4 gap-3">
+        <header class="w-full max-w-5xl mx-auto bg-white/95 backdrop-blur-md rounded-3xl border-4 border-amber-300 shadow-lg px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+                <div id="soloHudAvatar" class="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-amber-50 border-3 border-amber-500 overflow-hidden flex items-center justify-center text-2xl sm:text-3xl shadow shrink-0">
+                    🐯
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span id="soloHudName" class="font-black text-base sm:text-lg text-slate-800">Bé Yêu</span>
+                        <span class="bg-amber-100 text-amber-800 text-[11px] font-black px-2.5 py-0.5 rounded-full border border-amber-300">Tự ôn tập</span>
+                    </div>
+                    <div id="soloHudTopicLabel" class="text-xs font-bold text-slate-500">Tổng hợp 6 chuyên đề</div>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 flex-wrap">
+                <div class="bg-amber-100 border-2 border-amber-300 px-3 py-1 rounded-2xl flex items-center gap-1" title="Tổng số câu đúng">
+                    <span>⭐</span>
+                    <span id="soloScoreDisplay" class="font-black text-amber-700 text-sm sm:text-base">0</span>
+                </div>
+
+                <div class="bg-rose-100 border-2 border-rose-300 px-3 py-1 rounded-2xl flex items-center gap-1" title="Đúng 3 câu liên tiếp để mở quà Sticker!">
+                    <span>🔥</span>
+                    <span id="soloStreakDisplay" class="font-black text-rose-600 text-sm sm:text-base">0/3</span>
+                </div>
+
+                <button onclick="openSoloStickerBook()" class="btn-3d bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white font-black px-3 py-1.5 rounded-2xl flex items-center gap-1.5 text-xs sm:text-sm">
+                    <span>🎁</span>
+                    <span>Sticker</span>
+                    <span id="soloStickerBadge" class="bg-white text-purple-700 font-black px-1.5 py-0.5 rounded-full text-xs">0/62</span>
+                </button>
+
+                <button id="soloBgmBtn" onclick="toggleBGM()" class="bg-pink-100 hover:bg-pink-200 border border-pink-300 text-pink-700 text-xs font-black px-2.5 py-1.5 rounded-xl">🎵</button>
+                <button id="soloSfxBtn" onclick="toggleSound()" class="bg-sky-100 hover:bg-sky-200 border border-sky-300 text-sky-700 text-xs font-black px-2.5 py-1.5 rounded-xl">🔊</button>
+                <button onclick="exitSoloToSetup()" class="bg-slate-100 hover:bg-rose-100 border border-slate-300 text-slate-700 hover:text-rose-700 text-xs font-black px-2.5 py-1.5 rounded-xl">
+                    🏠 Đổi chế độ
+                </button>
+            </div>
+        </header>
+
+        <main class="w-full max-w-5xl mx-auto flex-1 bg-white rounded-[2rem] border-4 border-sky-300 shadow-xl p-4 sm:p-6 flex flex-col justify-between">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div id="soloFeedbackBanner" class="bg-sky-50 border-2 border-sky-200 rounded-2xl px-4 py-2 text-sm sm:text-base font-extrabold text-sky-800 flex-1">
+                    Trả lời đúng 3 câu liên tiếp để mở hộp quà Sticker nhé! 🎁
+                </div>
+                <div class="flex items-center gap-2">
+                    <div id="soloQuestionTimerBadge" class="bg-sky-100 text-sky-800 border-2 border-sky-300 px-3 py-1 rounded-full text-xs sm:text-sm font-black flex items-center gap-1 shadow-inner" title="Thời gian làm câu hỏi này">
+                        <span>⏱️</span>
+                        <span id="soloQuestionTimerDisplay" class="tabular-nums">00:00</span>
+                    </div>
+                    <span id="soloQuestionBadge" class="bg-indigo-100 text-indigo-700 border border-indigo-200 px-3 py-1 rounded-full text-xs sm:text-sm font-black">
+                        Toán Lớp 1
+                    </span>
+                </div>
+            </div>
+
+            <div id="soloQuestionStage" class="w-full flex-1 bg-gradient-to-b from-slate-50 to-sky-50/70 border-4 border-dashed border-sky-200 rounded-3xl p-4 sm:p-6 flex flex-col items-center justify-center min-h-[220px]"></div>
+
+            <div id="soloSolutionBox" class="hidden mt-3 bg-gradient-to-r from-amber-50 via-yellow-50 to-emerald-50 border-3 border-amber-400 rounded-2xl p-3.5 sm:p-4 shadow-sm animate-pop">
+                <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                    <div class="flex-1">
+                        <div class="text-xs sm:text-sm font-black text-amber-800 mb-1 flex items-center gap-1.5">
+                            <span>💡</span>
+                            <span>HƯỚNG DẪN LỜI GIẢI CHI TIẾT (CHUYÊN ĐỀ 6):</span>
+                        </div>
+                        <div id="soloSolutionText" class="text-xs sm:text-sm font-bold text-slate-700 leading-relaxed space-y-1"></div>
+                    </div>
+                    <button id="soloNextAfterSolBtn" type="button" onclick="continueSoloAfterSolution()" class="btn-3d bg-emerald-500 hover:bg-emerald-600 text-white font-black text-sm px-4 py-2.5 rounded-xl shrink-0 self-end sm:self-center">
+                        Đã hiểu! Câu tiếp theo ➡️
+                    </button>
+                </div>
+            </div>
+
+            <div id="soloChoicesGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 mt-4"></div>
+        </main>
+    </div>
+
+    <!-- MODAL NHẬN STICKER KHI ĐẠT CHUỖI 3 CÂU -->
+    <div id="soloRewardModal" class="fixed inset-0 bg-slate-900/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-[2rem] border-4 border-amber-400 max-w-md w-full p-6 text-center shadow-2xl relative overflow-hidden animate-pop">
+            <div class="absolute inset-0 flex items-center justify-center pointer-events-none opacity-20">
+                <div class="w-80 h-80 bg-gradient-to-tr from-amber-300 via-yellow-200 to-rose-300 rounded-full animate-spin-slow"></div>
+            </div>
+            <div class="relative z-10">
+                <span class="inline-block bg-amber-100 text-amber-800 font-black text-sm px-4 py-1 rounded-full border-2 border-amber-300 mb-2">
+                    🎉 CHUỖI 3 CÂU ĐÚNG LIÊN TIẾP 🎉
+                </span>
+                <h2 class="text-2xl sm:text-3xl font-black text-rose-600 mb-1">Tuyệt Vời Quá!</h2>
+                <p id="soloRewardSubtitle" class="text-sm font-bold text-slate-600 mb-3">Bé vừa mở khóa được một Sticker mới!</p>
+
+                <div class="w-36 h-36 mx-auto bg-gradient-to-b from-sky-100 to-indigo-100 border-4 border-indigo-300 rounded-3xl flex items-center justify-center shadow-lg my-3 animate-float">
+                    <span id="soloNewStickerEmoji" class="text-7xl drop-shadow-md">🦖</span>
+                </div>
+                <span id="soloNewStickerCat" class="inline-block bg-indigo-100 text-indigo-700 text-xs font-black px-3 py-0.5 rounded-full mb-1">Động vật</span>
+                <h3 id="soloNewStickerName" class="text-xl font-black text-indigo-700 mb-5">Khủng Long T-Rex</h3>
+
+                <button onclick="closeSoloRewardModal()" class="btn-3d w-full bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white font-black text-lg py-3.5 rounded-2xl">
+                    Nhận Sticker &amp; Ôn Tiếp 🚀
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL BỘ SƯU TẬP 62 STICKER CỦA BÉ -->
+    <div id="soloStickerBookModal" class="fixed inset-0 bg-slate-900/75 backdrop-blur-sm z-50 hidden items-center justify-center p-3 sm:p-4">
+        <div class="bg-white rounded-[2rem] border-4 border-purple-400 max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl animate-pop">
+            <div class="p-4 sm:p-5 border-b-2 border-purple-100 flex items-center justify-between bg-gradient-to-r from-purple-50 to-pink-50 rounded-t-[1.7rem]">
+                <div class="flex items-center gap-3">
+                    <span class="text-3xl sm:text-4xl">🎁</span>
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-black text-purple-800">Bộ Sưu Tập Sticker Của Bé</h2>
+                        <p class="text-xs sm:text-sm font-bold text-purple-600">
+                            Đạt chuỗi 3 câu đúng liên tiếp khi tự ôn tập để mở trọn bộ <span id="soloBookProgressText">0/62</span> Sticker!
+                        </p>
+                    </div>
+                </div>
+                <button onclick="closeSoloStickerBook()" class="btn-3d bg-rose-500 hover:bg-rose-600 text-white w-10 h-10 rounded-2xl font-black text-xl flex items-center justify-center">
+                    ✕
+                </button>
+            </div>
+
+            <div id="soloStickerGrid" class="p-4 sm:p-5 overflow-y-auto grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2.5 sm:gap-3 flex-1"></div>
+        </div>
+    </div>
+
+    <!-- MODAL PHÒNG CHỜ KẾT NỐI P2P 2 THIẾT BỊ -->
+    <div id="onlineLobbyModal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-md z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-[2.2rem] border-4 border-purple-400 max-w-lg w-full p-6 sm:p-7 text-center shadow-2xl animate-pop">
+            <span class="inline-block bg-purple-100 text-purple-800 font-black text-xs px-3.5 py-1 rounded-full mb-2">
+                📡 PHÒNG CHỜ KẾT NỐI TRỰC TIẾP P2P
+            </span>
+            <h2 class="text-xl sm:text-2xl font-black text-slate-800 mb-1">Mã Phòng Thi Đấu Của Hai Bạn</h2>
+            <div id="lobbyRoomCodeDisplay" class="my-3 inline-block bg-amber-100 border-4 border-dashed border-amber-400 text-amber-700 font-black text-4xl sm:text-5xl tracking-[0.25em] px-6 py-3 rounded-3xl shadow-inner">
+                0000
+            </div>
+            <p id="lobbyStatusText" class="text-sm font-extrabold text-sky-700 mb-4">
+                ⏳ Đang khởi tạo mã phòng...
+            </p>
+
+            <div class="grid grid-cols-2 gap-3 mb-5">
+                <div class="bg-purple-50 border-2 border-purple-300 rounded-2xl p-3 flex flex-col items-center">
+                    <div id="lobbyP1Avatar" class="w-16 h-16 rounded-full bg-white border-3 border-purple-500 overflow-hidden flex items-center justify-center text-3xl mb-1">🐯</div>
+                    <div id="lobbyP1Name" class="text-sm font-black text-purple-900 truncate max-w-full">Bạn 1</div>
+                    <span class="text-[11px] font-bold text-emerald-600">✅ Đã sẵn sàng</span>
+                </div>
+
+                <div class="bg-rose-50 border-2 border-rose-300 rounded-2xl p-3 flex flex-col items-center">
+                    <div id="lobbyP2Avatar" class="w-16 h-16 rounded-full bg-white border-3 border-rose-400 overflow-hidden flex items-center justify-center text-3xl mb-1">⏳</div>
+                    <div id="lobbyP2Name" class="text-sm font-black text-rose-900 truncate max-w-full">Đang chờ...</div>
+                    <span id="lobbyP2State" class="text-[11px] font-bold text-slate-400">Chưa vào phòng</span>
+                </div>
+            </div>
+
+            <div class="flex gap-3">
+                <button type="button" onclick="cancelP2pLobby()" class="btn-3d flex-1 bg-slate-200 hover:bg-slate-300 text-slate-700 font-black py-3 rounded-2xl">
+                    Hủy phòng
+                </button>
+                <button id="hostStartOnlineBtn" type="button" onclick="hostLaunchP2pMatch()" disabled class="btn-3d flex-1 bg-emerald-500 disabled:opacity-40 text-white font-black py-3 rounded-2xl">
+                    🚀 Bắt Đầu Trận Đấu
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. MÀN HÌNH THI ĐẤU TOÀN TRANG -->
+    <div id="battleScreen" class="hidden flex-col justify-between flex-1 w-full p-2 sm:p-4 gap-2 sm:gap-3">
+        <header class="w-full max-w-7xl mx-auto bg-white/95 backdrop-blur-md rounded-3xl border-4 border-amber-300 shadow-lg px-3 py-2 sm:px-5 sm:py-2.5 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 sm:gap-3 bg-purple-50 border-2 border-purple-300 rounded-2xl px-2.5 py-1.5 sm:px-4 sm:py-2 flex-1 max-w-[38%]">
+                <div id="hudP1Avatar" class="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-white border-3 border-purple-500 overflow-hidden flex items-center justify-center text-2xl sm:text-3xl shrink-0 shadow transition-all">
+                    🐯
+                </div>
+                <div class="min-w-0 flex-1">
+                    <div id="hudP1Name" class="text-xs sm:text-base font-black text-purple-900 truncate">Bạn 1</div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="text-xs sm:text-sm font-black text-amber-600">⭐ <span id="hudP1Score">0</span> điểm</span>
+                        <span id="hudP1Status" class="hidden sm:inline-block text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-purple-200 text-purple-800">Sẵn sàng</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex flex-col items-center justify-center text-center px-1">
+                <div class="bg-gradient-to-r from-amber-400 to-orange-500 text-white font-black text-xs sm:text-base px-3.5 py-1 rounded-full shadow">
+                    CÂU <span id="hudRoundCurrent">1</span> / <span id="hudRoundTotal">10</span>
+                </div>
+                <div class="flex items-center gap-1.5 mt-1.5 flex-wrap justify-center">
+                    <button id="micToggleBtn" onclick="toggleVoiceMic()" class="hidden bg-slate-100 hover:bg-emerald-100 border border-slate-300 text-slate-700 text-xs font-black px-2.5 py-1 rounded-xl" title="Bật/Tắt Micro nói chuyện">
+                        🔇 Mic: Tắt
+                    </button>
+                    <button id="camToggleBtn" onclick="toggleVideoCam()" class="hidden bg-slate-100 hover:bg-indigo-100 border border-slate-300 text-slate-700 text-xs font-black px-2.5 py-1 rounded-xl" title="Bật/Tắt Camera gọi Video">
+                        📷 Cam: Tắt
+                    </button>
+                    <button id="bgmBtn" onclick="toggleBGM()" class="bg-pink-100 hover:bg-pink-200 border border-pink-300 text-pink-700 text-xs font-black px-2 py-1 rounded-xl" title="Bật/tắt nhạc nền">
+                        🎵
+                    </button>
+                    <button id="sfxBtn" onclick="toggleSound()" class="bg-sky-100 hover:bg-sky-200 border border-sky-300 text-sky-700 text-xs font-black px-2 py-1 rounded-xl" title="Bật/tắt hiệu ứng âm thanh">
+                        🔊
+                    </button>
+                    <button onclick="returnToSetupScreen()" class="bg-slate-100 hover:bg-rose-100 border border-slate-300 text-slate-700 hover:text-rose-700 text-xs font-black px-2.5 py-1 rounded-xl" title="Đổi chế độ">
+                        ⚙️ Đổi chế độ
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-end gap-2 sm:gap-3 bg-rose-50 border-2 border-rose-300 rounded-2xl px-2.5 py-1.5 sm:px-4 sm:py-2 flex-1 max-w-[38%] text-right">
+                <div class="min-w-0 flex-1">
+                    <div id="hudP2Name" class="text-xs sm:text-base font-black text-rose-900 truncate">Bạn 2</div>
+                    <div class="flex items-center justify-end gap-1.5">
+                        <span id="hudP2Status" class="hidden sm:inline-block text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-rose-200 text-rose-800">Sẵn sàng</span>
+                        <span class="text-xs sm:text-sm font-black text-amber-600">⭐ <span id="hudP2Score">0</span> điểm</span>
+                    </div>
+                </div>
+                <div id="hudP2Avatar" class="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-white border-3 border-rose-500 overflow-hidden flex items-center justify-center text-2xl sm:text-3xl shrink-0 shadow transition-all">
+                    🐰
+                </div>
+            </div>
+        </header>
+
+        <section class="w-full max-w-7xl mx-auto flex-1 bg-white rounded-[2rem] border-4 border-sky-300 shadow-xl p-4 sm:p-6 flex flex-col items-center justify-center relative">
+            <div class="w-full flex flex-wrap items-center justify-between gap-2 mb-2">
+                <div class="flex items-center gap-2">
+                    <span id="questionBadge" class="bg-indigo-100 text-indigo-700 border border-indigo-200 px-3 py-1 rounded-full text-xs sm:text-sm font-black">
+                        Toán Lớp 1
+                    </span>
+                    <div id="battleQuestionTimerBadge" class="bg-sky-100 text-sky-800 border-2 border-sky-300 px-3 py-1 rounded-full text-xs sm:text-sm font-black flex items-center gap-1 shadow-inner" title="Thời gian làm câu hỏi này">
+                        <span>⏱️</span>
+                        <span id="battleQuestionTimerDisplay" class="tabular-nums">00:00</span>
+                    </div>
+                </div>
+                <span id="battlePromptBanner" class="text-xs sm:text-sm font-extrabold text-amber-700 bg-amber-100 border border-amber-300 px-3 py-1 rounded-full">
+                    ⚡ Ai trả lời đúng trước sẽ ghi điểm cho đội mình!
+                </span>
+            </div>
+
+            <div id="questionStage" class="w-full flex-1 flex flex-col items-center justify-center py-2"></div>
+        </section>
+
+        <section id="padsWrapperGrid" class="w-full max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
+            <div id="p1PadContainer" class="bg-purple-50/95 border-4 border-purple-400 rounded-3xl p-3 sm:p-4 shadow-md transition-all">
+                <div class="flex items-center justify-between mb-2">
+                    <div class="flex items-center gap-2">
+                        <div id="padP1Avatar" class="w-8 h-8 rounded-full bg-white border-2 border-purple-500 overflow-hidden flex items-center justify-center text-lg">🐯</div>
+                        <span id="padP1Name" class="font-black text-purple-900 text-sm sm:text-base">Bạn 1</span>
+                    </div>
+                    <span id="padP1Feedback" class="text-xs sm:text-sm font-black text-purple-700">Chọn đáp án của bạn!</span>
+                </div>
+                <div id="p1ChoicesGrid" class="grid grid-cols-2 gap-2.5 sm:gap-3"></div>
+            </div>
+
+            <div id="p2PadContainer" class="bg-rose-50/95 border-4 border-rose-400 rounded-3xl p-3 sm:p-4 shadow-md transition-all">
+                <div class="flex items-center justify-between mb-2">
+                    <div class="flex items-center gap-2">
+                        <div id="padP2Avatar" class="w-8 h-8 rounded-full bg-white border-2 border-rose-500 overflow-hidden flex items-center justify-center text-lg">🐰</div>
+                        <span id="padP2Name" class="font-black text-rose-900 text-sm sm:text-base">Bạn 2</span>
+                    </div>
+                    <span id="padP2Feedback" class="text-xs sm:text-sm font-black text-rose-700">Chọn đáp án của bạn!</span>
+                </div>
+                <div id="p2ChoicesGrid" class="grid grid-cols-2 gap-2.5 sm:gap-3"></div>
+            </div>
+
+            <div id="bossStatusContainer" class="hidden bg-gradient-to-br from-rose-50 via-amber-50 to-orange-50 border-4 border-rose-400 rounded-3xl p-3.5 sm:p-4 shadow-md flex-col justify-between">
+                <div class="flex items-center justify-between gap-2 mb-2">
+                    <div class="flex items-center gap-2.5">
+                        <div id="bossCardAvatar" class="w-11 h-11 rounded-full bg-white border-3 border-rose-500 flex items-center justify-center text-2xl shadow">🦊</div>
+                        <div>
+                            <div id="bossCardName" class="font-black text-rose-900 text-sm sm:text-base">Boss Cáo Nhanh Trí</div>
+                            <div id="bossCardQuote" class="text-xs font-extrabold text-amber-800">“Tớ đang đọc đề bài đây, bé cố lên nhé!”</div>
+                        </div>
+                    </div>
+                    <span id="bossTimerHintBadge" class="bg-white border border-rose-300 text-rose-700 text-xs font-black px-2.5 py-1 rounded-full shrink-0">
+                        🤖 Đang tính...
+                    </span>
+                </div>
+
+                <div>
+                    <div class="flex justify-between text-[11px] font-black text-rose-800 mb-1">
+                        <span>Tiến độ suy nghĩ của Boss:</span>
+                        <span id="bossProgressPct">0%</span>
+                    </div>
+                    <div class="w-full h-3.5 bg-white border border-rose-300 rounded-full overflow-hidden p-0.5">
+                        <div id="bossProgressBar" class="h-full bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 rounded-full transition-all duration-150" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- TRANG SAU CÂU HỎI - BƯỚC 1: TRANG CÔNG BỐ ĐÁP ÁN ĐÚNG                     -->
+    <!-- ========================================================================= -->
+    <div id="roundAnswerModal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-md z-50 hidden items-center justify-center p-3 sm:p-6">
+        <div class="bg-white rounded-[2.5rem] border-4 border-emerald-400 max-w-3xl w-full p-5 sm:p-8 text-center shadow-2xl relative overflow-hidden animate-pop max-h-[95vh] overflow-y-auto">
+            <span id="answerPageHeaderBadge" class="inline-block bg-emerald-100 text-emerald-800 border-2 border-emerald-300 font-black text-xs sm:text-sm px-4 py-1 rounded-full mb-2">
+                ✅ ĐÁP ÁN CHÍNH XÁC CỦA CÂU 1
+            </span>
+            <h2 id="answerPageStatusTitle" class="text-2xl sm:text-3xl font-black text-slate-800 mb-2">
+                Chúc Mừng! Đáp Án Chính Xác Là:
+            </h2>
+
+            <!-- Khung hiển thị đáp án đúng to rõ ràng -->
+            <div class="my-4 inline-block bg-gradient-to-br from-emerald-50 to-teal-100 border-4 border-emerald-400 rounded-3xl px-8 py-5 shadow-lg">
+                <div class="text-xs sm:text-sm font-black text-emerald-700 uppercase tracking-wider mb-1">Đáp án đúng</div>
+                <div id="answerPageCorrectValue" class="text-4xl sm:text-6xl font-black text-emerald-700 drop-shadow-sm">
+                    10
+                </div>
+            </div>
+
+            <p id="answerPageWinnerNote" class="text-sm sm:text-base font-extrabold text-amber-700 mb-4">
+                🎉 Bạn Minh Khang đã trả lời đúng nhanh nhất (+1 điểm)!
+            </p>
+
+            <!-- Lời giải chi tiết từng bước (nếu câu hỏi thuộc Chuyên đề 6) -->
+            <div id="answerPageExplanationBox" class="hidden mb-5 text-left bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 shadow-inner">
+                <div class="text-xs sm:text-sm font-black text-amber-800 mb-1.5 flex items-center gap-1.5">
+                    <span>💡</span>
+                    <span>HƯỚNG DẪN LỜI GIẢI CHI TIẾT (CHUYÊN ĐỀ 6):</span>
+                </div>
+                <div id="answerPageExplanationText" class="text-xs sm:text-sm font-bold text-slate-700 leading-relaxed space-y-1"></div>
+            </div>
+
+            <button type="button" onclick="goFromAnswerPageToScorePage()" class="btn-3d animate-pulse-glow w-full bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-600 hover:to-indigo-700 text-white font-black text-lg sm:text-2xl py-4 rounded-2xl flex items-center justify-center gap-2 shadow-xl">
+                <span>Xem Kết Quả Tổng Điểm</span>
+                <span>➡️</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- TRANG SAU CÂU HỎI - BƯỚC 2: TRANG KẾT QUẢ TỔNG ĐIỂM ĐỐI ĐẦU               -->
+    <!-- ========================================================================= -->
+    <div id="roundSlideModal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-md z-50 hidden items-center justify-center p-3 sm:p-6">
+        <div class="bg-white rounded-[2.5rem] border-4 border-amber-400 max-w-4xl w-full p-5 sm:p-8 text-center shadow-2xl relative overflow-hidden animate-pop max-h-[95vh] overflow-y-auto">
+            <span id="slideRoundHeaderBadge" class="inline-block bg-sky-100 text-sky-800 border-2 border-sky-300 font-black text-xs sm:text-sm px-4 py-1 rounded-full mb-2">
+                📊 KẾT QUẢ TỔNG ĐIỂM SAU CÂU 1
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-black text-slate-800 mb-1">Bảng Điểm Đối Đầu Hiện Tại</h2>
+            <p id="slideResultSubtitle" class="text-sm sm:text-base font-bold text-emerald-600 mb-5">
+                Bạn Minh Khang vừa ghi thêm +1 điểm!
+            </p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-11 gap-3 sm:gap-4 items-center mb-6">
+                <div id="slideP1Card" class="sm:col-span-5 bg-gradient-to-b from-purple-50 to-purple-100 border-4 border-purple-400 rounded-3xl p-4 sm:p-5 flex flex-col items-center relative shadow-md">
+                    <span id="slideP1Crown" class="hidden absolute -top-4 text-3xl animate-float">👑</span>
+                    <div id="slideP1Avatar" class="w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-white border-4 border-purple-500 overflow-hidden flex items-center justify-center text-5xl shadow-lg mb-2">
+                        🐯
+                    </div>
+                    <h3 id="slideP1Name" class="text-lg sm:text-xl font-black text-purple-900 truncate max-w-full">Bạn 1</h3>
+                    <div class="mt-2 bg-white border-2 border-purple-300 rounded-2xl px-4 py-1.5 shadow-inner">
+                        <span class="text-2xl sm:text-3xl font-black text-amber-600">⭐ <span id="slideP1Score">0</span></span>
+                        <span class="text-xs font-extrabold text-slate-500 block">điểm</span>
+                    </div>
+                    <span id="slideP1DeltaBadge" class="mt-2 text-xs font-black px-2.5 py-0.5 rounded-full bg-purple-200 text-purple-800">
+                        +0 điểm câu này
+                    </span>
+                </div>
+
+                <div class="sm:col-span-1 flex items-center justify-center">
+                    <div class="w-12 h-12 rounded-full bg-gradient-to-tr from-amber-400 to-rose-500 text-white font-black text-lg flex items-center justify-center shadow-lg">
+                        VS
+                    </div>
+                </div>
+
+                <div id="slideP2Card" class="sm:col-span-5 bg-gradient-to-b from-rose-50 to-rose-100 border-4 border-rose-400 rounded-3xl p-4 sm:p-5 flex flex-col items-center relative shadow-md">
+                    <span id="slideP2Crown" class="hidden absolute -top-4 text-3xl animate-float">👑</span>
+                    <div id="slideP2Avatar" class="w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-white border-4 border-rose-500 overflow-hidden flex items-center justify-center text-5xl shadow-lg mb-2">
+                        🐰
+                    </div>
+                    <h3 id="slideP2Name" class="text-lg sm:text-xl font-black text-rose-900 truncate max-w-full">Bạn 2</h3>
+                    <div class="mt-2 bg-white border-2 border-rose-300 rounded-2xl px-4 py-1.5 shadow-inner">
+                        <span class="text-2xl sm:text-3xl font-black text-amber-600">⭐ <span id="slideP2Score">0</span></span>
+                        <span class="text-xs font-extrabold text-slate-500 block">điểm</span>
+                    </div>
+                    <span id="slideP2DeltaBadge" class="mt-2 text-xs font-black px-2.5 py-0.5 rounded-full bg-rose-200 text-rose-800">
+                        +0 điểm câu này
+                    </span>
+                </div>
+            </div>
+
+            <button id="slideNextBtn" onclick="proceedToNextRound()" class="btn-3d animate-pulse-glow w-full bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white font-black text-lg sm:text-2xl py-4 rounded-2xl flex items-center justify-center gap-2 shadow-xl">
+                <span id="slideNextBtnText">Tiếp Tục Sang Câu 2</span>
+                <span>➡️</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- TRANG SAU CÂU HỎI - BƯỚC 3: MÀN HÌNH ĐẾM NGƯỢC 3 - 2 - 1                  -->
+    <!-- ========================================================================= -->
+    <div id="countdownModal" class="fixed inset-0 bg-slate-900/90 backdrop-blur-md z-50 hidden items-center justify-center p-4">
+        <div class="text-center">
+            <span id="countdownRoundLabel" class="inline-block bg-amber-400 text-amber-950 font-black text-sm sm:text-lg px-5 py-1.5 rounded-full shadow-lg mb-5">
+                🚀 CHUẨN BỊ SANG CÂU 2
+            </span>
+            <div class="w-44 h-44 sm:w-56 sm:h-56 mx-auto rounded-full bg-gradient-to-tr from-sky-500 via-indigo-500 to-purple-600 border-8 border-white/90 shadow-2xl flex items-center justify-center">
+                <span id="countdownNumberDisplay" class="text-8xl sm:text-9xl font-black text-white drop-shadow-lg animate-countdown">
+                    3
+                </span>
+            </div>
+            <p class="text-white/90 font-extrabold text-base sm:text-xl mt-5">
+                Hai bạn hãy sẵn sàng tinh thần nhé! ⚡
+            </p>
+        </div>
+    </div>
+
+    <!-- 4. MÀN HÌNH VINH DANH CHUNG CUỘC -->
+    <div id="finalWinnerModal" class="fixed inset-0 bg-slate-900/85 backdrop-blur-md z-50 hidden items-center justify-center p-3 sm:p-6">
+        <div class="bg-white rounded-[2.5rem] border-4 border-amber-400 max-w-3xl w-full p-6 sm:p-8 text-center shadow-2xl relative overflow-hidden animate-pop">
+            <span class="inline-block bg-amber-100 text-amber-800 border-2 border-amber-300 font-black text-xs sm:text-sm px-4 py-1 rounded-full mb-2">
+                🏆 KẾT QUẢ CHUNG CUỘC TRẬN THI ĐẤU 🏆
+            </span>
+            <h2 id="finalWinnerTitle" class="text-2xl sm:text-4xl font-black text-rose-600 mb-4">
+                Chúc Mừng Nhà Vô Địch!
+            </h2>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+                <div id="finalP1Box" class="bg-purple-50 border-4 border-purple-400 rounded-3xl p-4 flex flex-col items-center">
+                    <div id="finalP1Avatar" class="w-24 h-24 rounded-full bg-white border-4 border-purple-500 overflow-hidden flex items-center justify-center text-5xl shadow mb-2">🐯</div>
+                    <div id="finalP1Name" class="text-xl font-black text-purple-900">Bạn 1</div>
+                    <div class="text-3xl font-black text-amber-600 mt-1">⭐ <span id="finalP1Score">0</span> điểm</div>
+                    <div id="finalP1RankLabel" class="mt-1 text-xs font-black px-3 py-1 rounded-full bg-purple-200 text-purple-900">Hạng 1</div>
+                </div>
+
+                <div id="finalP2Box" class="bg-rose-50 border-4 border-rose-400 rounded-3xl p-4 flex flex-col items-center">
+                    <div id="finalP2Avatar" class="w-24 h-24 rounded-full bg-white border-4 border-rose-500 overflow-hidden flex items-center justify-center text-5xl shadow mb-2">🐰</div>
+                    <div id="finalP2Name" class="text-xl font-black text-rose-900">Bạn 2</div>
+                    <div class="text-3xl font-black text-amber-600 mt-1">⭐ <span id="finalP2Score">0</span> điểm</div>
+                    <div id="finalP2RankLabel" class="mt-1 text-xs font-black px-3 py-1 rounded-full bg-rose-200 text-rose-900">Hạng 2</div>
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-3">
+                <button id="rematchBtn" onclick="rematchSamePlayers()" class="btn-3d flex-1 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white font-black text-lg py-3.5 rounded-2xl">
+                    🔄 Đấu Lại Trận Mới
+                </button>
+                <button onclick="returnToSetupScreen()" class="btn-3d flex-1 bg-sky-500 hover:bg-sky-600 text-white font-black text-lg py-3.5 rounded-2xl">
+                    👥 Đổi Người Chơi / Chuyên Đề
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- DÒNG BẢN QUYỀN CUỐI TRANG -->
+    <footer class="w-full text-center py-2 px-3 text-xs sm:text-sm font-extrabold text-slate-600/90">
+        © Bản quyền thuộc về <span class="text-sky-700 font-black">nghipv</span> • Ứng dụng Bé Vui Học Toán Lớp 1
+    </footer>
+
+    <script>
+        const STORAGE_KEY = 'toan_lop1_standalone_apk_v3';
+        const P2P_PREFIX = 'vn-toan1-p2p-room-';
+
+        const STICKER_CATALOG = [
+            { id: 'dino', cat: 'Động vật', emoji: '🦖', name: 'Khủng Long T-Rex', bg: 'from-emerald-100 to-green-200' },
+            { id: 'sauropod', cat: 'Động vật', emoji: '🦕', name: 'Khủng Long Cổ Dài', bg: 'from-teal-100 to-emerald-200' },
+            { id: 'lion', cat: 'Động vật', emoji: '🦁', name: 'Sư Tử Dũng Mãnh', bg: 'from-amber-100 to-orange-200' },
+            { id: 'tiger', cat: 'Động vật', emoji: '🐯', name: 'Hổ Con Nhanh Nhẹn', bg: 'from-orange-100 to-amber-200' },
+            { id: 'panda', cat: 'Động vật', emoji: '🐼', name: 'Gấu Trúc Dễ Thương', bg: 'from-slate-100 to-emerald-100' },
+            { id: 'koala', cat: 'Động vật', emoji: '🐨', name: 'Gấu Túi Koala', bg: 'from-gray-100 to-sky-100' },
+            { id: 'bunny', cat: 'Động vật', emoji: '🐰', name: 'Thỏ Trắng Tinh Anh', bg: 'from-pink-100 to-rose-100' },
+            { id: 'fox', cat: 'Động vật', emoji: '🦊', name: 'Cáo Nhỏ Thông Minh', bg: 'from-orange-100 to-red-100' },
+            { id: 'cat', cat: 'Động vật', emoji: '🐱', name: 'Mèo Thần Tài', bg: 'from-amber-100 to-yellow-200' },
+            { id: 'puppy', cat: 'Động vật', emoji: '🐶', name: 'Cún Con Trung Thành', bg: 'from-yellow-100 to-amber-200' },
+            { id: 'dolphin', cat: 'Động vật', emoji: '🐬', name: 'Cá Heo Thông Thái', bg: 'from-blue-100 to-teal-200' },
+            { id: 'whale', cat: 'Động vật', emoji: '🐳', name: 'Cá Voi Phun Nước', bg: 'from-sky-100 to-blue-200' },
+            { id: 'octopus', cat: 'Động vật', emoji: '🐙', name: 'Bạch Tuộc Tài Ba', bg: 'from-purple-100 to-pink-200' },
+            { id: 'penguin', cat: 'Động vật', emoji: '🐧', name: 'Chim Cánh Cụt', bg: 'from-cyan-100 to-slate-200' },
+            { id: 'owl', cat: 'Động vật', emoji: '🦉', name: 'Cú Mèo Bác Học', bg: 'from-amber-100 to-stone-200' },
+            { id: 'butterfly', cat: 'Động vật', emoji: '🦋', name: 'Bướm Xinh Rực Rỡ', bg: 'from-indigo-100 to-sky-200' },
+            { id: 'unicorn', cat: 'Phép thuật', emoji: '🦄', name: 'Kỳ Lân Phép Thuật', bg: 'from-pink-100 to-purple-200' },
+            { id: 'superhero', cat: 'Phép thuật', emoji: '🦸', name: 'Siêu Nhân Nhí', bg: 'from-red-100 to-amber-200' },
+            { id: 'supergirl', cat: 'Phép thuật', emoji: '🦸‍♀️', name: 'Nữ Anh Hùng Nhí', bg: 'from-rose-100 to-pink-200' },
+            { id: 'astronaut', cat: 'Phép thuật', emoji: '👨‍🚀', name: 'Phi Hành Gia Nhí', bg: 'from-indigo-100 to-sky-200' },
+            { id: 'robot', cat: 'Phép thuật', emoji: '🤖', name: 'Robot Siêu Tính Nhẩm', bg: 'from-cyan-100 to-blue-200' },
+            { id: 'dragon', cat: 'Phép thuật', emoji: '🐉', name: 'Rồng Vàng May Mắn', bg: 'from-orange-100 to-red-200' },
+            { id: 'fairy', cat: 'Phép thuật', emoji: '🧚', name: 'Tiên Nữ Toán Học', bg: 'from-fuchsia-100 to-pink-200' },
+            { id: 'wizard', cat: 'Phép thuật', emoji: '🧙‍♂️', name: 'Phù Thủy Thông Thái', bg: 'from-violet-100 to-indigo-200' },
+            { id: 'genie', cat: 'Phép thuật', emoji: '🧞', name: 'Thần Đèn Thông Minh', bg: 'from-sky-100 to-cyan-200' },
+            { id: 'mermaid', cat: 'Phép thuật', emoji: '🧜‍♀️', name: 'Nàng Tiên Cá', bg: 'from-teal-100 to-cyan-200' },
+            { id: 'alien', cat: 'Phép thuật', emoji: '👾', name: 'Bạn Nhỏ Vũ Trụ', bg: 'from-purple-100 to-violet-200' },
+            { id: 'crystal', cat: 'Phép thuật', emoji: '🔮', name: 'Quả Cầu Pha Lê', bg: 'from-indigo-100 to-purple-200' },
+            { id: 'rocket', cat: 'Xe & Vũ trụ', emoji: '🚀', name: 'Tên Lửa Vũ Trụ', bg: 'from-sky-100 to-blue-200' },
+            { id: 'ufo', cat: 'Xe & Vũ trụ', emoji: '🛸', name: 'Đĩa Bay Siêu Tốc', bg: 'from-emerald-100 to-cyan-200' },
+            { id: 'plane', cat: 'Xe & Vũ trụ', emoji: '✈️', name: 'Máy Bay Phản Lực', bg: 'from-blue-100 to-indigo-200' },
+            { id: 'helicopter', cat: 'Xe & Vũ trụ', emoji: '🚁', name: 'Trực Thăng Cứu Hộ', bg: 'from-amber-100 to-red-100' },
+            { id: 'train', cat: 'Xe & Vũ trụ', emoji: '🚄', name: 'Tàu Cao Tốc', bg: 'from-sky-100 to-slate-200' },
+            { id: 'racecar', cat: 'Xe & Vũ trụ', emoji: '🏎️', name: 'Xe Đua Công Thức 1', bg: 'from-rose-100 to-red-200' },
+            { id: 'firetruck', cat: 'Xe & Vũ trụ', emoji: '🚒', name: 'Xe Cứu Hỏa Dũng Cảm', bg: 'from-red-100 to-orange-200' },
+            { id: 'policecar', cat: 'Xe & Vũ trụ', emoji: '🚓', name: 'Xe Cảnh Sát Tuần Tra', bg: 'from-blue-100 to-slate-200' },
+            { id: 'sailboat', cat: 'Xe & Vũ trụ', emoji: '⛵', name: 'Thuyền Buồm Ra Khơi', bg: 'from-cyan-100 to-blue-200' },
+            { id: 'saturn', cat: 'Xe & Vũ trụ', emoji: '🪐', name: 'Sao Thổ Vành Đai', bg: 'from-amber-100 to-purple-200' },
+            { id: 'moon', cat: 'Xe & Vũ trụ', emoji: '🌝', name: 'Ông Trăng Tròn Vành Vạnh', bg: 'from-yellow-100 to-amber-200' },
+            { id: 'sun', cat: 'Xe & Vũ trụ', emoji: '🌞', name: 'Ông Mặt Trời Tỏa Nắng', bg: 'from-orange-100 to-yellow-200' },
+            { id: 'strawberry', cat: 'Món ngon', emoji: '🍓', name: 'Dâu Tây Ngọt Ngào', bg: 'from-rose-100 to-pink-200' },
+            { id: 'watermelon', cat: 'Món ngon', emoji: '🍉', name: 'Dưa Hấu Mát Lành', bg: 'from-emerald-100 to-rose-100' },
+            { id: 'pineapple', cat: 'Món ngon', emoji: '🍍', name: 'Quả Dứa Vương Miện', bg: 'from-yellow-100 to-amber-200' },
+            { id: 'peach', cat: 'Món ngon', emoji: '🍑', name: 'Quả Đào Tiên Hồng', bg: 'from-pink-100 to-orange-100' },
+            { id: 'cherry', cat: 'Món ngon', emoji: '🍒', name: 'Trái Anh Đào Đôi', bg: 'from-red-100 to-rose-200' },
+            { id: 'grapes', cat: 'Món ngon', emoji: '🍇', name: 'Chùm Nho Tím', bg: 'from-purple-100 to-indigo-200' },
+            { id: 'icecream', cat: 'Món ngon', emoji: '🍦', name: 'Kem Ốc Quế Vani', bg: 'from-amber-50 to-pink-100' },
+            { id: 'cupcake', cat: 'Món ngon', emoji: '🧁', name: 'Bánh Cupcake Ngọt', bg: 'from-pink-100 to-purple-100' },
+            { id: 'donut', cat: 'Món ngon', emoji: '🍩', name: 'Bánh Donut Socola', bg: 'from-amber-100 to-rose-100' },
+            { id: 'cake', cat: 'Món ngon', emoji: '🎂', name: 'Bánh Kem Sinh Nhật', bg: 'from-rose-100 to-amber-100' },
+            { id: 'lollipop', cat: 'Món ngon', emoji: '🍭', name: 'Kẹo Mút Cầu Vồng', bg: 'from-fuchsia-100 to-sky-100' },
+            { id: 'pizza', cat: 'Món ngon', emoji: '🍕', name: 'Bánh Pizza Phô Mai', bg: 'from-orange-100 to-yellow-200' },
+            { id: 'trophy', cat: 'Kho báu', emoji: '🏆', name: 'Cúp Vàng Toán Học', bg: 'from-yellow-100 to-orange-200' },
+            { id: 'crown', cat: 'Kho báu', emoji: '👑', name: 'Vương Miện Vua Toán', bg: 'from-amber-100 to-yellow-300' },
+            { id: 'medal1', cat: 'Kho báu', emoji: '🥇', name: 'Huy Chương Vàng Hạng 1', bg: 'from-yellow-100 to-amber-200' },
+            { id: 'diamond', cat: 'Kho báu', emoji: '💎', name: 'Kim Cương Lấp Lánh', bg: 'from-cyan-100 to-sky-200' },
+            { id: 'star', cat: 'Kho báu', emoji: '🌟', name: 'Ngôi Sao Sáng Chói', bg: 'from-yellow-100 to-amber-200' },
+            { id: 'rainbow', cat: 'Kho báu', emoji: '🌈', name: 'Cầu Vồng Sau Mưa', bg: 'from-sky-100 to-pink-100' },
+            { id: 'clover', cat: 'Kho báu', emoji: '🍀', name: 'Cỏ Bốn Lá May Mắn', bg: 'from-emerald-100 to-green-200' },
+            { id: 'gift', cat: 'Kho báu', emoji: '🎁', name: 'Hộp Quà Bí Mật', bg: 'from-rose-100 to-amber-100' },
+            { id: 'guitar', cat: 'Kho báu', emoji: '🎸', name: 'Đàn Ghi-ta Vui Nhộn', bg: 'from-orange-100 to-rose-200' },
+            { id: 'soccer', cat: 'Kho báu', emoji: '⚽', name: 'Quả Bóng Vàng', bg: 'from-emerald-100 to-slate-200' }
+        ];
+
+        const TOPIC_NAMES_MAP = {
+            mixed: 'Tổng Hợp Cả 6 Chuyên Đề',
+            counting: 'Chuyên đề 1: Đếm & Viết Số',
+            compare: 'Chuyên đề 2: So Sánh Số',
+            calc10: 'Chuyên đề 3: Cộng Trừ Phạm Vi 10',
+            word: 'Chuyên đề 4: Toán Có Lời Văn',
+            geometry: 'Chuyên đề 5: Hình Học Trực Quan',
+            logic: 'Chuyên đề 6: Toán Tư Duy (≤ 10)'
+        };
+
+        const BOSS_LEVELS = {
+            easy: {
+                id: 'easy',
+                name: 'Boss Gà Con Dễ Thương',
+                emoji: '🐣',
+                desc: 'Tốc độ chậm rãi (12–16 giây), hay tính nhầm nhẹ để bé tự tin bứt phá!',
+                minSec: 12,
+                maxSec: 16,
+                accuracy: 0.72
+            },
+            medium: {
+                id: 'medium',
+                name: 'Boss Cáo Nhanh Trí',
+                emoji: '🦊',
+                desc: 'Tốc độ vừa phải (8–12 giây), biết điều chỉnh nhịp độ theo điểm số của bé!',
+                minSec: 8,
+                maxSec: 12,
+                accuracy: 0.85
+            },
+            hard: {
+                id: 'hard',
+                name: 'Boss Rồng Siêu Tính Nhẩm',
+                emoji: '🐉',
+                desc: 'Thử thách tốc độ cao (5–8 giây) dành cho bé muốn phá kỷ lục của chính mình!',
+                minSec: 5,
+                maxSec: 8,
+                accuracy: 0.94
+            }
+        };
+
+        const battleState = {
+            mode: 'solo',
+            wizardStep: 1,
+            roomCode: '',
+            mySlot: 1,
+            myProfile: { name: '', avatarType: 'emoji', avatarData: '🐯' },
+            bossDifficulty: 'medium',
+            bossTimerId: null,
+            bossProgressTimerId: null,
+            countdownTimerId: null,
+            lastRoundWinner: 0,
+            pendingSoloReward: null,
+            solo: {
+                name: '',
+                avatarType: 'emoji',
+                avatarData: '🐯',
+                score: 0,
+                streak: 0,
+                unlockedStickers: [],
+                isTransitioning: false
+            },
+            peer: null,
+            dataConn: null,
+            mediaCall: null,
+            localStream: null,
+            remoteStream: null,
+            micOn: false,
+            camOn: false,
+            p1: { name: '', avatarType: 'emoji', avatarData: '🐯', score: 0, lockedThisRound: false },
+            p2: { name: '', avatarType: 'emoji', avatarData: '🐰', score: 0, lockedThisRound: false },
+            topic: 'mixed',
+            totalRounds: 10,
+            currentRound: 1,
+            roundResolved: false,
+            seenSignatures: [],
+            currentQuestion: null,
+            soundEnabled: true,
+            bgmEnabled: true,
+            questionSeconds: 0,
+            questionTimerId: null
+        };
+
+        const NUMBER_WORDS_VI = ['không', 'một', 'hai', 'ba', 'bốn', 'năm', 'sáu', 'bảy', 'tám', 'chín', 'mười'];
+        const VISUAL_OBJECTS = [
+            { emoji: '🍎', name: 'quả táo' }, { emoji: '⭐', name: 'ngôi sao' },
+            { emoji: '🍬', name: 'viên kẹo' }, { emoji: '🍓', name: 'quả dâu' },
+            { emoji: '🎈', name: 'quả bóng bay' }, { emoji: '🍪', name: 'chiếc bánh' },
+            { emoji: '🐥', name: 'chú gà con' }, { emoji: '🚗', name: 'chiếc ô tô' },
+            { emoji: '🌸', name: 'bông hoa' }, { emoji: '🐠', name: 'chú cá' }
+        ];
+        const SUBSTITUTION_ITEMS = [
+            { emoji: '🎒', name: 'chiếc ba lô' }, { emoji: '🎈', name: 'quả bóng bay' },
+            { emoji: '🌙', name: 'mặt trăng' }, { emoji: '🍎', name: 'quả táo' },
+            { emoji: '🍐', name: 'quả lê' }, { emoji: '🍌', name: 'quả chuối' },
+            { emoji: '🚗', name: 'chiếc ô tô' }, { emoji: '☁️', name: 'đám mây' },
+            { emoji: '📒', name: 'quyển vở vàng' }, { emoji: '✂️', name: 'cái kéo' },
+            { emoji: '⭐', name: 'ngôi sao' }, { emoji: '🔔', name: 'chiếc chuông' },
+            { emoji: '🐟', name: 'con cá' }, { emoji: '🍰', name: 'chiếc bánh kem' }
+        ];
+
+        function randInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+        function shuffleArray(arr) { return [...arr].sort(() => Math.random() - 0.5); }
+
+        function renderAvatarIntoElement(el, playerObj) {
+            if (!el || !playerObj) return;
+            if (playerObj.avatarType === 'image' && playerObj.avatarData) {
+                el.innerHTML = `<img src="${playerObj.avatarData}" alt="${playerObj.name}" class="w-full h-full object-cover" />`;
+            } else {
+                el.innerHTML = `<span>${playerObj.avatarData || '🦁'}</span>`;
+            }
+        }
+
+        function compressImageFile(file, maxSize, callback) {
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                const img = new Image();
+                img.onload = function () {
+                    const canvas = document.createElement('canvas');
+                    let w = img.width;
+                    let h = img.height;
+                    if (w > h) {
+                        if (w > maxSize) { h = Math.round(h * maxSize / w); w = maxSize; }
+                    } else {
+                        if (h > maxSize) { w = Math.round(w * maxSize / h); h = maxSize; }
+                    }
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, w, h);
+                    callback(canvas.toDataURL('image/jpeg', 0.78));
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function savePlayersPreset() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    myProfile: battleState.myProfile,
+                    bossDifficulty: battleState.bossDifficulty,
+                    solo: {
+                        name: battleState.solo.name,
+                        avatarType: battleState.solo.avatarType,
+                        avatarData: battleState.solo.avatarData,
+                        score: battleState.solo.score,
+                        streak: battleState.solo.streak,
+                        unlockedStickers: battleState.solo.unlockedStickers
+                    },
+                    p1: { name: battleState.p1.name, avatarType: battleState.p1.avatarType, avatarData: battleState.p1.avatarData },
+                    topic: battleState.topic,
+                    totalRounds: battleState.totalRounds
+                }));
+            } catch (e) {}
+        }
+
+        function loadPlayersPreset() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return;
+                const data = JSON.parse(raw);
+                if (data.myProfile) battleState.myProfile = data.myProfile;
+                if (data.solo) Object.assign(battleState.solo, data.solo);
+                if (data.p1) Object.assign(battleState.p1, data.p1);
+                if (data.bossDifficulty && BOSS_LEVELS[data.bossDifficulty]) {
+                    battleState.bossDifficulty = data.bossDifficulty;
+                }
+                if (!battleState.myProfile.name && (battleState.solo.name || battleState.p1.name)) {
+                    battleState.myProfile.name = battleState.solo.name || battleState.p1.name;
+                    battleState.myProfile.avatarType = battleState.solo.avatarType || battleState.p1.avatarType;
+                    battleState.myProfile.avatarData = battleState.solo.avatarData || battleState.p1.avatarData;
+                }
+                if (data.topic) {
+                    const topicEl = document.getElementById('topicSelect');
+                    const soloTopicEl = document.getElementById('soloTopicSelect');
+                    if (topicEl) topicEl.value = data.topic;
+                    if (soloTopicEl) soloTopicEl.value = data.topic;
+                }
+                if (data.totalRounds) {
+                    const roundsEl = document.getElementById('totalRoundsSelect');
+                    if (roundsEl) roundsEl.value = String(data.totalRounds);
+                }
+            } catch (e) {}
+        }
+
+        function formatQuestionSeconds(sec) {
+            const m = String(Math.floor(sec / 60)).padStart(2, '0');
+            const s = String(sec % 60).padStart(2, '0');
+            return `${m}:${s}`;
+        }
+
+        function updateQuestionTimerUI() {
+            const formatted = formatQuestionSeconds(battleState.questionSeconds);
+            const soloEl = document.getElementById('soloQuestionTimerDisplay');
+            const battleEl = document.getElementById('battleQuestionTimerDisplay');
+            if (soloEl) soloEl.textContent = formatted;
+            if (battleEl) battleEl.textContent = formatted;
+        }
+
+        function startQuestionTimer() {
+            stopQuestionTimer();
+            battleState.questionSeconds = 0;
+            updateQuestionTimerUI();
+            battleState.questionTimerId = setInterval(() => {
+                if (!document.hidden) {
+                    battleState.questionSeconds += 1;
+                    updateQuestionTimerUI();
+                }
+            }, 1000);
+        }
+
+        function stopQuestionTimer() {
+            if (battleState.questionTimerId) {
+                clearInterval(battleState.questionTimerId);
+                battleState.questionTimerId = null;
+            }
+        }
+
+        /* ===================================================================== */
+        /* ĐIỀU HƯỚNG 3 TRANG KHỞI ĐỘNG (TRANG 1 -> TRANG 2 -> TRANG 3)          */
+        /* ===================================================================== */
+        function goToWizardStep(stepNum) {
+            battleState.wizardStep = stepNum;
+            document.getElementById('wizardStep1').classList.toggle('hidden', stepNum !== 1);
+            document.getElementById('wizardStep2').classList.toggle('hidden', stepNum !== 2);
+            document.getElementById('wizardStep3').classList.toggle('hidden', stepNum !== 3);
+
+            const p1 = document.getElementById('stepPill1');
+            const p2 = document.getElementById('stepPill2');
+            const p3 = document.getElementById('stepPill3');
+
+            [p1, p2, p3].forEach((el, idx) => {
+                const idxStep = idx + 1;
+                if (idxStep === stepNum) {
+                    el.className = 'px-3 py-1 rounded-full text-xs sm:text-sm font-black bg-sky-600 text-white shadow-sm';
+                } else if (idxStep < stepNum) {
+                    el.className = 'px-3 py-1 rounded-full text-xs sm:text-sm font-black bg-emerald-100 text-emerald-700';
+                } else {
+                    el.className = 'px-3 py-1 rounded-full text-xs sm:text-sm font-black bg-slate-100 text-slate-400';
+                }
+            });
+
+            if (stepNum === 2) {
+                const modeBadges = {
+                    solo: '🎯 Hình thức đã chọn: Tự Ôn Tập 1 Mình (Săn Sticker)',
+                    local: '🤖 Hình thức đã chọn: Thi Đấu Với Boss',
+                    online: '📹 Hình thức đã chọn: Thi 2 Máy Trực Tiếp (Video & Mic)'
+                };
+                document.getElementById('step2ModeBadge').textContent = modeBadges[battleState.mode] || modeBadges.solo;
+
+                const stickerBtn = document.getElementById('step2StickerBookBtn');
+                if (battleState.mode === 'solo') {
+                    stickerBtn.classList.remove('hidden');
+                    updateSoloStickerBadges();
+                } else {
+                    stickerBtn.classList.add('hidden');
+                }
+
+                document.getElementById('unifiedNameInput').value = battleState.myProfile.name || '';
+                renderAvatarIntoElement(document.getElementById('step2AvatarPreview'), battleState.myProfile);
+                document.getElementById('step2ErrorMsg').classList.add('hidden');
+                setTimeout(() => document.getElementById('unifiedNameInput').focus(), 80);
+            }
+
+            if (stepNum === 3) {
+                const modeLabels = {
+                    solo: '🎯 Chế độ: Tự Ôn Tập 1 Mình',
+                    local: '🤖 Chế độ: Thi Đấu Với Boss',
+                    online: '📹 Chế độ: Thi 2 Máy Trực Tiếp'
+                };
+                renderAvatarIntoElement(document.getElementById('step3SummaryAvatar'), battleState.myProfile);
+                document.getElementById('step3SummaryName').textContent = battleState.myProfile.name;
+                document.getElementById('step3SummaryMode').textContent = modeLabels[battleState.mode] || '';
+
+                document.getElementById('step3SoloOptions').classList.toggle('hidden', battleState.mode !== 'solo');
+                document.getElementById('step3BossOptions').classList.toggle('hidden', battleState.mode !== 'local');
+                document.getElementById('step3OnlineOptions').classList.toggle('hidden', battleState.mode !== 'online');
+            }
+        }
+
+        function chooseModeAndGoStep2(mode) {
+            playClickSound();
+            battleState.mode = mode;
+            goToWizardStep(2);
+        }
+
+        function handleUnifiedAvatarUpload(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            compressImageFile(file, 180, (dataUrl) => {
+                battleState.myProfile.avatarType = 'image';
+                battleState.myProfile.avatarData = dataUrl;
+                battleState.solo.avatarType = 'image';
+                battleState.solo.avatarData = dataUrl;
+                battleState.p1.avatarType = 'image';
+                battleState.p1.avatarData = dataUrl;
+                renderAvatarIntoElement(document.getElementById('step2AvatarPreview'), battleState.myProfile);
+                savePlayersPreset();
+                playClickSound();
+            });
+        }
+
+        function setUnifiedEmojiAvatar(emoji) {
+            playClickSound();
+            battleState.myProfile.avatarType = 'emoji';
+            battleState.myProfile.avatarData = emoji;
+            battleState.solo.avatarType = 'emoji';
+            battleState.solo.avatarData = emoji;
+            battleState.p1.avatarType = 'emoji';
+            battleState.p1.avatarData = emoji;
+            renderAvatarIntoElement(document.getElementById('step2AvatarPreview'), battleState.myProfile);
+            savePlayersPreset();
+        }
+
+        function confirmStep2AndGoStep3() {
+            const nameVal = document.getElementById('unifiedNameInput').value.trim();
+            const errEl = document.getElementById('step2ErrorMsg');
+            if (!nameVal) {
+                errEl.classList.remove('hidden');
+                return;
+            }
+            errEl.classList.add('hidden');
+            playClickSound();
+
+            battleState.myProfile.name = nameVal;
+            battleState.solo.name = nameVal;
+            battleState.p1.name = nameVal;
+            savePlayersPreset();
+
+            goToWizardStep(3);
+        }
+
+        function selectBossDifficulty(levelKey) {
+            if (!BOSS_LEVELS[levelKey]) return;
+            playClickSound();
+            battleState.bossDifficulty = levelKey;
+            const cfg = BOSS_LEVELS[levelKey];
+
+            const nameEl = document.getElementById('bossSetupName');
+            const descEl = document.getElementById('bossSetupDesc');
+            if (nameEl) nameEl.textContent = cfg.name;
+            if (descEl) descEl.textContent = cfg.desc;
+
+            const mapBtns = {
+                easy: document.getElementById('bossLvlEasyBtn'),
+                medium: document.getElementById('bossLvlMediumBtn'),
+                hard: document.getElementById('bossLvlHardBtn')
+            };
+
+            Object.entries(mapBtns).forEach(([key, btn]) => {
+                if (!btn) return;
+                if (key === levelKey) {
+                    btn.className = 'btn-3d py-2.5 px-2 rounded-2xl border-2 border-rose-600 bg-rose-600 text-white font-black text-xs sm:text-sm text-center';
+                } else {
+                    btn.className = 'btn-3d py-2.5 px-2 rounded-2xl border-2 border-rose-300 bg-white text-slate-700 font-black text-xs sm:text-sm text-center';
+                }
+            });
+        }
+
+        function updateSoloStickerBadges() {
+            const count = battleState.solo.unlockedStickers.length;
+            const total = STICKER_CATALOG.length;
+            const setupBadge = document.getElementById('soloSetupStickerCount');
+            const hudBadge = document.getElementById('soloStickerBadge');
+            const bookText = document.getElementById('soloBookProgressText');
+            if (setupBadge) setupBadge.textContent = `${count}/${total}`;
+            if (hudBadge) hudBadge.textContent = `${count}/${total}`;
+            if (bookText) bookText.textContent = `${count}/${total}`;
+        }
+
+        function updateSoloHudStats() {
+            document.getElementById('soloScoreDisplay').textContent = battleState.solo.score;
+            document.getElementById('soloStreakDisplay').textContent = `${battleState.solo.streak}/3`;
+            updateSoloStickerBadges();
+        }
+
+        function startSoloPractice() {
+            const nameVal = battleState.myProfile.name.trim();
+            if (!nameVal) {
+                goToWizardStep(2);
+                return;
+            }
+
+            battleState.mode = 'solo';
+            battleState.solo.name = nameVal;
+            battleState.solo.avatarType = battleState.myProfile.avatarType;
+            battleState.solo.avatarData = battleState.myProfile.avatarData;
+            battleState.topic = document.getElementById('soloTopicSelect').value;
+            battleState.seenSignatures = [];
+
+            savePlayersPreset();
+            initAudio();
+            if (battleState.bgmEnabled) startBGM();
+            playCorrectSound();
+
+            document.getElementById('soloHudName').textContent = battleState.solo.name;
+            document.getElementById('soloHudTopicLabel').textContent = TOPIC_NAMES_MAP[battleState.topic] || 'Toán Lớp 1';
+            renderAvatarIntoElement(document.getElementById('soloHudAvatar'), battleState.solo);
+            updateSoloHudStats();
+
+            document.getElementById('setupScreen').classList.add('hidden');
+            const soloScreen = document.getElementById('soloScreen');
+            soloScreen.classList.remove('hidden');
+            soloScreen.classList.add('flex');
+
+            loadNextSoloQuestion();
+        }
+
+        function exitSoloToSetup() {
+            playClickSound();
+            stopQuestionTimer();
+            document.getElementById('soloScreen').classList.add('hidden');
+            document.getElementById('soloScreen').classList.remove('flex');
+            document.getElementById('setupScreen').classList.remove('hidden');
+            goToWizardStep(1);
+        }
+
+        function loadNextSoloQuestion() {
+            battleState.solo.isTransitioning = false;
+            battleState.pendingSoloReward = null;
+            const solBox = document.getElementById('soloSolutionBox');
+            if (solBox) solBox.classList.add('hidden');
+
+            generateBattleQuestion();
+            startQuestionTimer();
+            const q = battleState.currentQuestion;
+
+            document.getElementById('soloQuestionBadge').textContent = q.badge;
+            document.getElementById('soloQuestionStage').innerHTML = q.html;
+
+            const banner = document.getElementById('soloFeedbackBanner');
+            banner.textContent = `Chuỗi hiện tại: ${battleState.solo.streak}/3 câu đúng liên tiếp! Cố lên ${battleState.solo.name}! 🔥`;
+            banner.className = 'bg-sky-50 border-2 border-sky-200 rounded-2xl px-4 py-2 text-sm sm:text-base font-extrabold text-sky-800 flex-1';
+
+            const grid = document.getElementById('soloChoicesGrid');
+            grid.innerHTML = '';
+            const letters = ['A', 'B', 'C', 'D'];
+            const colors = [
+                'bg-rose-500 hover:bg-rose-600 border-rose-700',
+                'bg-sky-500 hover:bg-sky-600 border-sky-700',
+                'bg-amber-500 hover:bg-amber-600 border-amber-700',
+                'bg-emerald-500 hover:bg-emerald-600 border-emerald-700'
+            ];
+
+            q.choices.forEach((val, idx) => {
+                const btn = document.createElement('button');
+                btn.className = `btn-3d ${colors[idx % 4]} border-b-4 text-white rounded-3xl py-4 px-5 flex items-center justify-start gap-3 shadow-md`;
+                btn.innerHTML = `
+                    <span class="bg-white/25 border border-white/40 px-2.5 py-1 rounded-xl text-base sm:text-lg font-black">${letters[idx]}:</span>
+                    <span class="text-xl sm:text-2xl font-black flex-1 text-center">${val}</span>
+                `;
+                btn.onclick = () => handleSoloAnswer(val, btn);
+                grid.appendChild(btn);
+            });
+        }
+
+        function continueSoloAfterSolution() {
+            playClickSound();
+            const solBox = document.getElementById('soloSolutionBox');
+            if (solBox) solBox.classList.add('hidden');
+            const reward = battleState.pendingSoloReward;
+            battleState.pendingSoloReward = null;
+            if (reward) showSoloRewardModal(reward);
+            else loadNextSoloQuestion();
+        }
+
+        function handleSoloAnswer(selectedVal, btnEl) {
+            if (battleState.solo.isTransitioning) return;
+            const q = battleState.currentQuestion;
+            const banner = document.getElementById('soloFeedbackBanner');
+
+            if (selectedVal === q.answer) {
+                stopQuestionTimer();
+                const spentSec = battleState.questionSeconds;
+                battleState.solo.isTransitioning = true;
+                battleState.solo.score += 1;
+                battleState.solo.streak += 1;
+                playCorrectSound();
+                launchConfetti(85);
+
+                document.querySelectorAll('#soloChoicesGrid button').forEach(b => {
+                    b.disabled = true;
+                    if (b !== btnEl) b.classList.add('opacity-40');
+                });
+                btnEl.classList.add('ring-4', 'ring-emerald-300', 'scale-105');
+
+                let unlockedReward = null;
+                if (battleState.solo.streak >= 3) {
+                    battleState.solo.streak = 0;
+                    const locked = STICKER_CATALOG.filter(s => !battleState.solo.unlockedStickers.includes(s.id));
+                    if (locked.length > 0) {
+                        const chosen = locked[randInt(0, locked.length - 1)];
+                        battleState.solo.unlockedStickers.push(chosen.id);
+                        unlockedReward = { sticker: chosen, isNew: true };
+                    } else {
+                        unlockedReward = { sticker: STICKER_CATALOG[randInt(0, STICKER_CATALOG.length - 1)], isNew: false };
+                    }
+                }
+
+                savePlayersPreset();
+                updateSoloHudStats();
+
+                banner.textContent = `🎉 Tuyệt vời ${battleState.solo.name}! Hoàn thành trong ${spentSec} giây!`;
+                banner.className = 'bg-emerald-100 border-2 border-emerald-400 rounded-2xl px-4 py-2 text-sm sm:text-base font-black text-emerald-800 flex-1 animate-pop';
+
+                if (q.explanation) {
+                    battleState.pendingSoloReward = unlockedReward;
+                    document.getElementById('soloSolutionText').innerHTML = q.explanation;
+                    document.getElementById('soloNextAfterSolBtn').textContent = unlockedReward
+                        ? 'Đã hiểu! Mở hộp quà Sticker 🎁'
+                        : 'Đã hiểu! Sang câu tiếp theo ➡️';
+                    document.getElementById('soloSolutionBox').classList.remove('hidden');
+                } else {
+                    setTimeout(() => {
+                        if (unlockedReward) showSoloRewardModal(unlockedReward);
+                        else loadNextSoloQuestion();
+                    }, 1150);
+                }
+            } else {
+                playWrongSound();
+                battleState.solo.streak = 0;
+                savePlayersPreset();
+                updateSoloHudStats();
+
+                btnEl.disabled = true;
+                btnEl.classList.add('animate-shake', 'opacity-40');
+
+                banner.textContent = `💪 Suýt đúng rồi ${battleState.solo.name} ơi! Chuỗi tính lại từ đầu, bé chọn lại nhé!`;
+                banner.className = 'bg-amber-100 border-2 border-amber-400 rounded-2xl px-4 py-2 text-sm sm:text-base font-extrabold text-amber-900 flex-1';
+            }
+        }
+
+        function showSoloRewardModal(rewardData) {
+            playStickerUnlockSound();
+            launchConfetti(140);
+
+            document.getElementById('soloNewStickerEmoji').textContent = rewardData.sticker.emoji;
+            document.getElementById('soloNewStickerCat').textContent = rewardData.sticker.cat;
+            document.getElementById('soloNewStickerName').textContent = rewardData.sticker.name;
+            document.getElementById('soloRewardSubtitle').textContent = rewardData.isNew
+                ? `${battleState.solo.name} vừa mở khóa Sticker mới (${battleState.solo.unlockedStickers.length}/${STICKER_CATALOG.length})!`
+                : `${battleState.solo.name} đã sưu tầm trọn bộ ${STICKER_CATALOG.length} Sticker rồi!`;
+
+            const modal = document.getElementById('soloRewardModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeSoloRewardModal() {
+            playClickSound();
+            const modal = document.getElementById('soloRewardModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            loadNextSoloQuestion();
+        }
+
+        function openSoloStickerBook() {
+            playClickSound();
+            updateSoloStickerBadges();
+            const grid = document.getElementById('soloStickerGrid');
+            grid.innerHTML = '';
+
+            STICKER_CATALOG.forEach(item => {
+                const isUnlocked = battleState.solo.unlockedStickers.includes(item.id);
+                const card = document.createElement('div');
+                if (isUnlocked) {
+                    card.className = `bg-gradient-to-b ${item.bg} border-2 border-purple-300 rounded-2xl p-2.5 flex flex-col items-center justify-center text-center shadow-sm`;
+                    card.innerHTML = `
+                        <span class="text-4xl sm:text-5xl mb-1">${item.emoji}</span>
+                        <span class="text-[11px] font-extrabold text-slate-800 leading-tight">${item.name}</span>
+                        <span class="text-[10px] font-bold text-purple-700 mt-0.5">${item.cat}</span>
+                    `;
+                } else {
+                    card.className = 'bg-slate-100 border-2 border-dashed border-slate-300 rounded-2xl p-2.5 flex flex-col items-center justify-center text-center opacity-70';
+                    card.innerHTML = `
+                        <span class="text-3xl sm:text-4xl mb-1 grayscale opacity-40">🔒</span>
+                        <span class="text-[11px] font-bold text-slate-400">Chưa mở</span>
+                        <span class="text-[10px] font-bold text-slate-400 mt-0.5">${item.cat}</span>
+                    `;
+                }
+                grid.appendChild(card);
+            });
+
+            const modal = document.getElementById('soloStickerBookModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeSoloStickerBook() {
+            playClickSound();
+            const modal = document.getElementById('soloStickerBookModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function destroyP2pConnections() {
+            if (battleState.localStream) {
+                battleState.localStream.getTracks().forEach(t => t.stop());
+                battleState.localStream = null;
+            }
+            if (battleState.mediaCall) {
+                try { battleState.mediaCall.close(); } catch (e) {}
+                battleState.mediaCall = null;
+            }
+            if (battleState.dataConn) {
+                try { battleState.dataConn.close(); } catch (e) {}
+                battleState.dataConn = null;
+            }
+            if (battleState.peer) {
+                try { battleState.peer.destroy(); } catch (e) {}
+                battleState.peer = null;
+            }
+            battleState.micOn = false;
+            battleState.camOn = false;
+        }
+
+        function sendP2pPacket(payload) {
+            if (battleState.dataConn && battleState.dataConn.open) {
+                battleState.dataConn.send(payload);
+            }
+        }
+
+        function createP2pRoom() {
+            const name = battleState.myProfile.name.trim();
+            const errEl = document.getElementById('onlineErrorMsg');
+            if (!name) {
+                goToWizardStep(2);
+                return;
+            }
+            if (typeof Peer === 'undefined') {
+                errEl.textContent = '⚠️ Không tải được thư viện kết nối P2P. Hãy kiểm tra kết nối mạng!';
+                errEl.classList.remove('hidden');
+                return;
+            }
+            errEl.classList.add('hidden');
+
+            destroyP2pConnections();
+            battleState.mode = 'online';
+            battleState.mySlot = 1;
+            battleState.topic = document.getElementById('onlineTopicSelect').value;
+            battleState.totalRounds = parseInt(document.getElementById('onlineRoundsSelect').value, 10) || 10;
+
+            battleState.p1 = {
+                name: name,
+                avatarType: battleState.myProfile.avatarType,
+                avatarData: battleState.myProfile.avatarData,
+                score: 0,
+                lockedThisRound: false
+            };
+
+            const roomCode = String(randInt(1000, 9999));
+            battleState.roomCode = roomCode;
+            savePlayersPreset();
+
+            openOnlineLobbyModal(roomCode, false);
+            document.getElementById('lobbyStatusText').textContent = '⏳ Đang khởi tạo mã phòng trên mạng...';
+
+            const peer = new Peer(P2P_PREFIX + roomCode);
+            battleState.peer = peer;
+
+            peer.on('open', () => {
+                document.getElementById('lobbyStatusText').textContent = `✅ Phòng đã sẵn sàng! Đọc mã ${roomCode} cho Máy 2 nhập nhé!`;
+            });
+
+            peer.on('connection', (conn) => {
+                battleState.dataConn = conn;
+                conn.on('data', (msg) => handleIncomingP2pPacket(msg));
+                conn.on('close', () => {
+                    document.getElementById('battlePromptBanner').textContent = '⚠️ Máy 2 đã ngắt kết nối!';
+                });
+            });
+
+            peer.on('call', (call) => answerIncomingMediaCall(call));
+
+            peer.on('error', (err) => {
+                document.getElementById('lobbyStatusText').textContent = `⚠️ Lỗi kết nối (${err.type}). Hãy bấm Hủy phòng và thử lại!`;
+            });
+        }
+
+        function joinP2pRoom() {
+            const name = battleState.myProfile.name.trim();
+            const code = document.getElementById('joinRoomCodeInput').value.trim();
+            const errEl = document.getElementById('onlineErrorMsg');
+
+            if (!name) {
+                goToWizardStep(2);
+                return;
+            }
+            if (!/^\d{4}$/.test(code)) {
+                errEl.textContent = '⚠️ Mã phòng phải gồm đúng 4 chữ số!';
+                errEl.classList.remove('hidden');
+                return;
+            }
+            if (typeof Peer === 'undefined') {
+                errEl.textContent = '⚠️ Không tải được thư viện kết nối P2P. Hãy kiểm tra mạng!';
+                errEl.classList.remove('hidden');
+                return;
+            }
+            errEl.classList.add('hidden');
+
+            destroyP2pConnections();
+            battleState.mode = 'online';
+            battleState.mySlot = 2;
+            battleState.roomCode = code;
+
+            battleState.p2 = {
+                name: name,
+                avatarType: battleState.myProfile.avatarType,
+                avatarData: battleState.myProfile.avatarData,
+                score: 0,
+                lockedThisRound: false
+            };
+
+            savePlayersPreset();
+            openOnlineLobbyModal(code, false);
+            document.getElementById('lobbyStatusText').textContent = `⏳ Đang kết nối tới phòng ${code}...`;
+
+            const peer = new Peer();
+            battleState.peer = peer;
+
+            peer.on('open', () => {
+                const conn = peer.connect(P2P_PREFIX + code, { reliable: true });
+                battleState.dataConn = conn;
+
+                conn.on('open', () => {
+                    conn.send({
+                        type: 'HELLO_GUEST',
+                        p2: battleState.p2
+                    });
+                });
+
+                conn.on('data', (msg) => handleIncomingP2pPacket(msg));
+                conn.on('close', () => {
+                    document.getElementById('battlePromptBanner').textContent = '⚠️ Máy 1 đã ngắt kết nối!';
+                });
+            });
+
+            peer.on('call', (call) => answerIncomingMediaCall(call));
+
+            peer.on('error', (err) => {
+                document.getElementById('lobbyStatusText').textContent = `⚠️ Không tìm thấy phòng ${code} (${err.type}). Kiểm tra lại mã nhé!`;
+            });
+        }
+
+        function handleIncomingP2pPacket(msg) {
+            if (!msg || !msg.type) return;
+
+            if (msg.type === 'HELLO_GUEST' && battleState.mySlot === 1) {
+                battleState.p2 = msg.p2;
+                playCorrectSound();
+                openOnlineLobbyModal(battleState.roomCode, true);
+                sendP2pPacket({
+                    type: 'WELCOME_HOST',
+                    p1: battleState.p1,
+                    p2: battleState.p2,
+                    topic: battleState.topic,
+                    totalRounds: battleState.totalRounds
+                });
+            } else if (msg.type === 'WELCOME_HOST' && battleState.mySlot === 2) {
+                battleState.p1 = msg.p1;
+                battleState.topic = msg.topic;
+                battleState.totalRounds = msg.totalRounds;
+                playCorrectSound();
+                openOnlineLobbyModal(battleState.roomCode, true);
+            } else if (msg.type === 'START_ROUND') {
+                battleState.p1 = msg.p1;
+                battleState.p2 = msg.p2;
+                battleState.currentRound = msg.currentRound;
+                battleState.totalRounds = msg.totalRounds;
+                battleState.currentQuestion = msg.question;
+                battleState.roundResolved = false;
+
+                const lobby = document.getElementById('onlineLobbyModal');
+                if (!lobby.classList.contains('hidden')) {
+                    lobby.classList.add('hidden');
+                    lobby.classList.remove('flex');
+                    enterOnlineBattleUI();
+                }
+                closeAllPostRoundModals();
+
+                updateHudScores();
+                renderOnlineRoundView();
+                startQuestionTimer();
+            } else if (msg.type === 'SUBMIT_ANSWER' && battleState.mySlot === 1) {
+                evaluateOnlineRoundAnswer(msg.slot, msg.answer);
+            } else if (msg.type === 'PLAYER_WRONG') {
+                const s = msg.slot;
+                document.getElementById(`hudP${s}Status`).textContent = 'Chọn nhầm ❌';
+            } else if (msg.type === 'ROUND_RESOLVED') {
+                stopQuestionTimer();
+                battleState.roundResolved = true;
+                battleState.p1 = msg.p1;
+                battleState.p2 = msg.p2;
+                updateHudScores();
+                if (msg.winnerSlot === battleState.mySlot) {
+                    playCorrectSound();
+                    launchConfetti(85);
+                } else {
+                    playWrongSound();
+                }
+                document.querySelectorAll('#p1ChoicesGrid button, #p2ChoicesGrid button').forEach(b => b.disabled = true);
+                setTimeout(() => {
+                    showRoundAnswerPage(msg.winnerSlot);
+                }, 700);
+            } else if (msg.type === 'START_COUNTDOWN') {
+                closeAllPostRoundModals();
+                runCountdownThenAction(msg.nextRound, () => {
+                    // Máy 2 đợi gói START_ROUND ngay sau khi đếm ngược xong
+                });
+            } else if (msg.type === 'MEDIA_STATE') {
+                if (!msg.cam) {
+                    attachVideoStreamToSlot(msg.slot, null, false);
+                }
+            }
+        }
+
+        function openOnlineLobbyModal(code, partnerConnected) {
+            document.getElementById('lobbyRoomCodeDisplay').textContent = code;
+            renderAvatarIntoElement(document.getElementById('lobbyP1Avatar'), battleState.p1);
+            document.getElementById('lobbyP1Name').textContent = battleState.p1.name;
+
+            const startBtn = document.getElementById('hostStartOnlineBtn');
+            if (battleState.mySlot === 1) {
+                startBtn.classList.remove('hidden');
+                startBtn.disabled = !partnerConnected;
+            } else {
+                startBtn.classList.add('hidden');
+            }
+
+            if (partnerConnected) {
+                renderAvatarIntoElement(document.getElementById('lobbyP2Avatar'), battleState.p2);
+                document.getElementById('lobbyP2Name').textContent = battleState.p2.name;
+                document.getElementById('lobbyP2State').textContent = '✅ Đã kết nối!';
+                document.getElementById('lobbyP2State').className = 'text-[11px] font-black text-emerald-600';
+                document.getElementById('lobbyStatusText').textContent = battleState.mySlot === 1
+                    ? '🎉 Hai máy đã kết nối trực tiếp! Bấm "Bắt Đầu Trận Đấu" ngay!'
+                    : '🎉 Đã kết nối với Máy 1! Chờ Máy 1 bấm Bắt đầu...';
+            } else {
+                renderAvatarIntoElement(document.getElementById('lobbyP2Avatar'), { avatarType: 'emoji', avatarData: '⏳' });
+                document.getElementById('lobbyP2Name').textContent = 'Đang chờ...';
+                document.getElementById('lobbyP2State').textContent = 'Chưa vào phòng';
+                document.getElementById('lobbyP2State').className = 'text-[11px] font-bold text-slate-400';
+            }
+
+            const modal = document.getElementById('onlineLobbyModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function cancelP2pLobby() {
+            destroyP2pConnections();
+            const modal = document.getElementById('onlineLobbyModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function hostLaunchP2pMatch() {
+            if (battleState.mySlot !== 1) return;
+            battleState.seenSignatures = [];
+            battleState.p1.score = 0;
+            battleState.p2.score = 0;
+            broadcastNextP2pRound(1);
+        }
+
+        function broadcastNextP2pRound(roundNum) {
+            battleState.currentRound = roundNum;
+            battleState.roundResolved = false;
+            battleState.p1.lockedThisRound = false;
+            battleState.p2.lockedThisRound = false;
+            generateBattleQuestion();
+
+            const packet = {
+                type: 'START_ROUND',
+                p1: battleState.p1,
+                p2: battleState.p2,
+                currentRound: battleState.currentRound,
+                totalRounds: battleState.totalRounds,
+                question: battleState.currentQuestion
+            };
+            sendP2pPacket(packet);
+
+            const lobby = document.getElementById('onlineLobbyModal');
+            if (!lobby.classList.contains('hidden')) {
+                lobby.classList.add('hidden');
+                lobby.classList.remove('flex');
+                enterOnlineBattleUI();
+            }
+            closeAllPostRoundModals();
+
+            updateHudScores();
+            renderOnlineRoundView();
+            startQuestionTimer();
+        }
+
+        function evaluateOnlineRoundAnswer(slot, chosenAns) {
+            if (battleState.roundResolved) return;
+            const player = slot === 1 ? battleState.p1 : battleState.p2;
+            const other = slot === 1 ? battleState.p2 : battleState.p1;
+            if (player.lockedThisRound) return;
+
+            if (chosenAns === battleState.currentQuestion.answer) {
+                stopQuestionTimer();
+                battleState.roundResolved = true;
+                player.score += 1;
+                updateHudScores();
+                playCorrectSound();
+                launchConfetti(85);
+                document.querySelectorAll('#p1ChoicesGrid button, #p2ChoicesGrid button').forEach(b => b.disabled = true);
+
+                sendP2pPacket({
+                    type: 'ROUND_RESOLVED',
+                    winnerSlot: slot,
+                    p1: battleState.p1,
+                    p2: battleState.p2
+                });
+
+                setTimeout(() => {
+                    showRoundAnswerPage(slot);
+                }, 700);
+            } else {
+                player.lockedThisRound = true;
+                document.getElementById(`hudP${slot}Status`).textContent = 'Chọn nhầm ❌';
+                if (slot === 1) {
+                    playWrongSound();
+                    document.querySelectorAll('#p1ChoicesGrid button').forEach(b => b.disabled = true);
+                    document.getElementById('p1PadContainer').classList.add('opacity-60');
+                    document.getElementById('padP1Feedback').textContent = '❌ Chưa đúng rồi! Chờ bạn kia trả lời...';
+                }
+                sendP2pPacket({ type: 'PLAYER_WRONG', slot });
+
+                if (other.lockedThisRound) {
+                    stopQuestionTimer();
+                    battleState.roundResolved = true;
+                    document.getElementById('battlePromptBanner').textContent = `💡 Đáp án đúng của câu này là: ${battleState.currentQuestion.answer}`;
+                    sendP2pPacket({
+                        type: 'ROUND_RESOLVED',
+                        winnerSlot: 0,
+                        p1: battleState.p1,
+                        p2: battleState.p2
+                    });
+                    setTimeout(() => {
+                        showRoundAnswerPage(0);
+                    }, 800);
+                }
+            }
+        }
+
+        function updateAvButtonsUI() {
+            const micBtn = document.getElementById('micToggleBtn');
+            const camBtn = document.getElementById('camToggleBtn');
+            if (!micBtn || !camBtn) return;
+
+            micBtn.classList.remove('hidden');
+            camBtn.classList.remove('hidden');
+
+            micBtn.textContent = battleState.micOn ? '🎙️ Mic: Bật' : '🔇 Mic: Tắt';
+            micBtn.className = battleState.micOn
+                ? 'bg-emerald-500 text-white border border-emerald-600 text-xs font-black px-2.5 py-1 rounded-xl shadow-sm'
+                : 'bg-slate-100 hover:bg-emerald-100 border border-slate-300 text-slate-700 text-xs font-black px-2.5 py-1 rounded-xl';
+
+            camBtn.textContent = battleState.camOn ? '📹 Cam: Bật' : '📷 Cam: Tắt';
+            camBtn.className = battleState.camOn
+                ? 'bg-indigo-600 text-white border border-indigo-700 text-xs font-black px-2.5 py-1 rounded-xl shadow-sm'
+                : 'bg-slate-100 hover:bg-indigo-100 border border-slate-300 text-slate-700 text-xs font-black px-2.5 py-1 rounded-xl';
+        }
+
+        function enterOnlineBattleUI() {
+            initAudio();
+            if (battleState.bgmEnabled) startBGM();
+            updateAvButtonsUI();
+
+            document.getElementById('hudP1Name').textContent = battleState.p1.name;
+            document.getElementById('hudP2Name').textContent = battleState.p2.name;
+            document.getElementById('padP1Name').textContent = battleState.p1.name;
+            document.getElementById('padP2Name').textContent = battleState.p2.name;
+            document.getElementById('hudRoundTotal').textContent = battleState.totalRounds;
+
+            renderAvatarIntoElement(document.getElementById('hudP1Avatar'), battleState.p1);
+            renderAvatarIntoElement(document.getElementById('hudP2Avatar'), battleState.p2);
+            renderAvatarIntoElement(document.getElementById('padP1Avatar'), battleState.p1);
+            renderAvatarIntoElement(document.getElementById('padP2Avatar'), battleState.p2);
+
+            document.getElementById('bossStatusContainer').classList.add('hidden');
+            const wrapper = document.getElementById('padsWrapperGrid');
+            wrapper.className = 'w-full max-w-7xl mx-auto grid grid-cols-1 gap-3';
+            if (battleState.mySlot === 1) {
+                document.getElementById('p1PadContainer').classList.remove('hidden');
+                document.getElementById('p2PadContainer').classList.add('hidden');
+            } else {
+                document.getElementById('p1PadContainer').classList.add('hidden');
+                document.getElementById('p2PadContainer').classList.remove('hidden');
+            }
+
+            document.getElementById('setupScreen').classList.add('hidden');
+            const battleScreen = document.getElementById('battleScreen');
+            battleScreen.classList.remove('hidden');
+            battleScreen.classList.add('flex');
+        }
+
+        function renderOnlineRoundView() {
+            const q = battleState.currentQuestion;
+            if (!q) return;
+
+            document.getElementById('questionBadge').textContent = q.badge;
+            document.getElementById('questionStage').innerHTML = q.html;
+            document.getElementById('battlePromptBanner').textContent = `🌐 Phòng ${battleState.roomCode} — Ai chọn đúng trước sẽ ghi điểm!`;
+
+            document.getElementById('hudP1Status').textContent = 'Đang thi...';
+            document.getElementById('hudP2Status').textContent = 'Đang thi...';
+
+            const mySlot = battleState.mySlot;
+            document.getElementById(`p${mySlot}PadContainer`).classList.remove('opacity-60');
+            document.getElementById(`padP${mySlot}Feedback`).textContent = 'Chọn đáp án của bạn!';
+            renderPlayerChoiceButtons(mySlot, q.choices);
+        }
+
+        function attachVideoStreamToSlot(slotNum, stream, showVideo) {
+            const hudEl = document.getElementById(`hudP${slotNum}Avatar`);
+            const padEl = document.getElementById(`padP${slotNum}Avatar`);
+            const playerObj = slotNum === 1 ? battleState.p1 : battleState.p2;
+
+            if (showVideo && stream) {
+                hudEl.classList.remove('w-10', 'h-10', 'sm:w-12', 'sm:h-12');
+                hudEl.classList.add('w-16', 'h-16', 'sm:w-20', 'sm:h-20');
+                hudEl.innerHTML = `<video id="hudVideoP${slotNum}" autoplay playsinline ${slotNum === battleState.mySlot ? 'muted' : ''} class="w-full h-full object-cover scale-x-[-1]"></video>`;
+                const v1 = document.getElementById(`hudVideoP${slotNum}`);
+                if (v1) v1.srcObject = stream;
+
+                if (padEl) {
+                    padEl.classList.remove('w-8', 'h-8');
+                    padEl.classList.add('w-12', 'h-12');
+                    padEl.innerHTML = `<video id="padVideoP${slotNum}" autoplay playsinline ${slotNum === battleState.mySlot ? 'muted' : ''} class="w-full h-full object-cover scale-x-[-1]"></video>`;
+                    const v2 = document.getElementById(`padVideoP${slotNum}`);
+                    if (v2) v2.srcObject = stream;
+                }
+            } else {
+                hudEl.classList.remove('w-16', 'h-16', 'sm:w-20', 'sm:h-20');
+                hudEl.classList.add('w-10', 'h-10', 'sm:w-12', 'sm:h-12');
+                renderAvatarIntoElement(hudEl, playerObj);
+
+                if (padEl) {
+                    padEl.classList.remove('w-12', 'h-12');
+                    padEl.classList.add('w-8', 'h-8');
+                    renderAvatarIntoElement(padEl, playerObj);
+                }
+            }
+        }
+
+        function bindRemoteMediaStream(remoteStream) {
+            battleState.remoteStream = remoteStream;
+            let remoteAudio = document.getElementById('remoteBattleAudio');
+            if (!remoteAudio) {
+                remoteAudio = document.createElement('audio');
+                remoteAudio.id = 'remoteBattleAudio';
+                remoteAudio.autoplay = true;
+                document.body.appendChild(remoteAudio);
+            }
+            remoteAudio.srcObject = remoteStream;
+
+            const otherSlot = battleState.mySlot === 1 ? 2 : 1;
+            const hasVideo = remoteStream.getVideoTracks().length > 0;
+            attachVideoStreamToSlot(otherSlot, remoteStream, hasVideo);
+        }
+
+        function answerIncomingMediaCall(call) {
+            battleState.mediaCall = call;
+            call.answer(battleState.localStream || undefined);
+            call.on('stream', (remoteStream) => bindRemoteMediaStream(remoteStream));
+        }
+
+        /* ===================================================================== */
+        /* CẤP QUYỀN MICRO & CAMERA TƯƠNG THÍCH ANDROID APK & TRÌNH DUYỆT        */
+        /* ===================================================================== */
+        async function requestSingleDevicePermission(kind) {
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                throw new Error('Thiết bị không hỗ trợ getUserMedia');
+            }
+            const constraint = kind === 'audio' ? { audio: true, video: false } : { audio: false, video: true };
+            const tempStream = await navigator.mediaDevices.getUserMedia(constraint);
+            tempStream.getTracks().forEach(t => t.stop());
+        }
+
+        async function updateMediaTracksAndCall() {
+            const needAudio = battleState.micOn;
+            const needVideo = battleState.camOn;
+
+            if (!needAudio && !needVideo) {
+                if (battleState.localStream) {
+                    battleState.localStream.getTracks().forEach(t => t.stop());
+                    battleState.localStream = null;
+                }
+                attachVideoStreamToSlot(battleState.mySlot, null, false);
+                updateAvButtonsUI();
+                sendP2pPacket({ type: 'MEDIA_STATE', slot: battleState.mySlot, mic: false, cam: false });
+                return;
+            }
+
+            try {
+                if (battleState.localStream) {
+                    battleState.localStream.getTracks().forEach(t => t.stop());
+                }
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    audio: needAudio ? true : false,
+                    video: needVideo ? { facingMode: 'user' } : false
+                });
+                battleState.localStream = stream;
+                attachVideoStreamToSlot(battleState.mySlot, stream, needVideo);
+                updateAvButtonsUI();
+                sendP2pPacket({ type: 'MEDIA_STATE', slot: battleState.mySlot, mic: needAudio, cam: needVideo });
+
+                if (battleState.peer && battleState.dataConn && battleState.dataConn.peer) {
+                    const call = battleState.peer.call(battleState.dataConn.peer, stream);
+                    if (call) {
+                        battleState.mediaCall = call;
+                        call.on('stream', (remoteStream) => bindRemoteMediaStream(remoteStream));
+                    }
+                }
+            } catch (err) {
+                battleState.micOn = false;
+                battleState.camOn = false;
+                updateAvButtonsUI();
+                const banner = document.getElementById('battlePromptBanner');
+                if (banner) {
+                    banner.textContent = '⚠️ Chưa được cấp quyền Micro/Camera! Vào Cài đặt > Ứng dụng > Quyền để bật nhé.';
+                }
+            }
+        }
+
+        async function toggleVoiceMic() {
+            playClickSound();
+            const turningOn = !battleState.micOn;
+            if (turningOn) {
+                try {
+                    await requestSingleDevicePermission('audio');
+                    battleState.micOn = true;
+                    await updateMediaTracksAndCall();
+                } catch (err) {
+                    battleState.micOn = false;
+                    updateAvButtonsUI();
+                    document.getElementById('battlePromptBanner').textContent = '⚠️ Chưa được cấp quyền Micro! Hãy bấm "Cho phép" khi được hỏi.';
+                }
+            } else {
+                battleState.micOn = false;
+                await updateMediaTracksAndCall();
+            }
+        }
+
+        async function toggleVideoCam() {
+            playClickSound();
+            const turningOn = !battleState.camOn;
+            if (turningOn) {
+                try {
+                    await requestSingleDevicePermission('video');
+                    battleState.camOn = true;
+                    await updateMediaTracksAndCall();
+                } catch (err) {
+                    battleState.camOn = false;
+                    updateAvButtonsUI();
+                    document.getElementById('battlePromptBanner').textContent = '⚠️ Chưa được cấp quyền Camera! Hãy bấm "Cho phép" khi được hỏi.';
+                }
+            } else {
+                battleState.camOn = false;
+                await updateMediaTracksAndCall();
+            }
+        }
+
+        let audioCtx = null, bgmGain = null, bgmTimer = null, bgmIdx = 0, bgmRunning = false;
+        const MELODY = [523.25, 659.25, 783.99, 659.25, 880.00, 783.99, 659.25, 783.99, 698.46, 880.00, 783.99, 659.25, 587.33, 523.25];
+
+        function initAudio() {
+            if (!audioCtx) {
+                const AC = window.AudioContext || window.webkitAudioContext;
+                if (AC) {
+                    audioCtx = new AC();
+                    bgmGain = audioCtx.createGain();
+                    bgmGain.gain.setValueAtTime(battleState.bgmEnabled ? 0.06 : 0.0001, audioCtx.currentTime);
+                    bgmGain.connect(audioCtx.destination);
+                }
+            }
+            if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+        }
+
+        function startBGM() {
+            if (!battleState.bgmEnabled) return;
+            initAudio();
+            if (!audioCtx || audioCtx.state !== 'running') return;
+            if (bgmGain) bgmGain.gain.setTargetAtTime(0.06, audioCtx.currentTime, 0.08);
+            if (!bgmRunning) {
+                bgmRunning = true;
+                const tick = () => {
+                    if (!bgmRunning || !battleState.bgmEnabled) return;
+                    const freq = MELODY[bgmIdx % MELODY.length];
+                    bgmIdx++;
+                    const now = audioCtx.currentTime;
+                    const osc = audioCtx.createOscillator();
+                    const g = audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, now);
+                    g.gain.setValueAtTime(0.0001, now);
+                    g.gain.exponentialRampToValueAtTime(0.7, now + 0.02);
+                    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
+                    osc.connect(g); g.connect(bgmGain);
+                    osc.start(now); osc.stop(now + 0.3);
+                    bgmTimer = setTimeout(tick, 320);
+                };
+                tick();
+            }
+        }
+
+        function stopBGM() {
+            bgmRunning = false;
+            if (bgmTimer) clearTimeout(bgmTimer);
+            if (audioCtx && bgmGain) bgmGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.05);
+        }
+
+        function playTone(freq, type = 'sine', dur = 0.15, delay = 0, vol = 0.25) {
+            if (!battleState.soundEnabled) return;
+            initAudio();
+            if (!audioCtx) return;
+            const now = audioCtx.currentTime + delay;
+            const osc = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, now);
+            g.gain.setValueAtTime(0.001, now);
+            g.gain.exponentialRampToValueAtTime(vol, now + 0.02);
+            g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+            osc.connect(g); g.connect(audioCtx.destination);
+            osc.start(now); osc.stop(now + dur + 0.02);
+        }
+
+        function playClickSound() { playTone(520, 'sine', 0.08, 0, 0.18); }
+        function playCountdownBeep(isFinalGo = false) {
+            playTone(isFinalGo ? 880 : 587.33, 'triangle', isFinalGo ? 0.28 : 0.15, 0, 0.3);
+        }
+        function playCorrectSound() {
+            playTone(523.25, 'triangle', 0.14, 0, 0.3);
+            playTone(659.25, 'triangle', 0.14, 0.09, 0.3);
+            playTone(783.99, 'triangle', 0.18, 0.18, 0.32);
+            playTone(1046.50, 'sine', 0.32, 0.27, 0.35);
+        }
+        function playWrongSound() {
+            playTone(260, 'sine', 0.16, 0, 0.22);
+            playTone(210, 'sine', 0.22, 0.12, 0.22);
+        }
+        function playStickerUnlockSound() {
+            playTone(523.25, 'triangle', 0.12, 0.00, 0.35);
+            playTone(659.25, 'triangle', 0.12, 0.10, 0.35);
+            playTone(783.99, 'triangle', 0.12, 0.20, 0.35);
+            playTone(1046.50, 'triangle', 0.25, 0.30, 0.35);
+            playTone(880.00, 'triangle', 0.14, 0.52, 0.35);
+            playTone(1046.50, 'triangle', 0.45, 0.66, 0.35);
+        }
+
+        function toggleBGM() {
+            battleState.bgmEnabled = !battleState.bgmEnabled;
+            const icon = battleState.bgmEnabled ? '🎵' : '🔇';
+            ['bgmBtn', 'soloBgmBtn'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = icon;
+            });
+            if (battleState.bgmEnabled) startBGM(); else stopBGM();
+        }
+        function toggleSound() {
+            battleState.soundEnabled = !battleState.soundEnabled;
+            const icon = battleState.soundEnabled ? '🔊' : '🔕';
+            ['sfxBtn', 'soloSfxBtn'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = icon;
+            });
+            if (battleState.soundEnabled) playClickSound();
+        }
+
+        const confettiCanvas = document.getElementById('confettiCanvas');
+        const cCtx = confettiCanvas.getContext('2d');
+        let particles = [], animId = null;
+
+        function launchConfetti(count = 90) {
+            confettiCanvas.width = window.innerWidth;
+            confettiCanvas.height = window.innerHeight;
+            const colors = ['#7C3AED', '#E11D48', '#10B981', '#F59E0B', '#0284C7'];
+            for (let i = 0; i < count; i++) {
+                particles.push({
+                    x: confettiCanvas.width * (0.15 + Math.random() * 0.7),
+                    y: confettiCanvas.height * 0.45,
+                    vx: (Math.random() - 0.5) * 16,
+                    vy: -Math.random() * 14 - 4,
+                    size: Math.random() * 9 + 6,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    rot: Math.random() * 360,
+                    rotS: (Math.random() - 0.5) * 12,
+                    g: 0.45
+                });
+            }
+            if (!animId) {
+                const loop = () => {
+                    cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+                    particles.forEach((p, idx) => {
+                        p.x += p.vx; p.y += p.vy; p.vy += p.g; p.rot += p.rotS;
+                        cCtx.save(); cCtx.translate(p.x, p.y); cCtx.rotate((p.rot * Math.PI) / 180);
+                        cCtx.fillStyle = p.color; cCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+                        cCtx.restore();
+                        if (p.y > confettiCanvas.height + 30) particles.splice(idx, 1);
+                    });
+                    if (particles.length > 0) animId = requestAnimationFrame(loop);
+                    else animId = null;
+                };
+                loop();
+            }
+        }
+
+        function buildNumericChoices(answer, minVal = 0, maxVal = 10) {
+            const set = new Set([answer]);
+            while (set.size < 4) {
+                let val = answer + randInt(-2, 2);
+                if (val < minVal || val > maxVal || set.has(val)) val = randInt(minVal, maxVal);
+                set.add(val);
+            }
+            return shuffleArray(Array.from(set));
+        }
+
+        function createCountingQ() {
+            const sub = randInt(1, 3);
+            if (sub === 1) {
+                const count = randInt(1, 10);
+                const obj = VISUAL_OBJECTS[randInt(0, VISUAL_OBJECTS.length - 1)];
+                const icons = Array.from({ length: count }, () => `<span class="text-4xl sm:text-5xl inline-block m-1">${obj.emoji}</span>`).join('');
+                return {
+                    badge: 'Đếm số lượng đồ vật',
+                    html: `<p class="text-xl sm:text-3xl font-black text-slate-800 mb-4 text-center">Có bao nhiêu ${obj.name} dưới đây?</p>
+                           <div class="bg-amber-50 border-3 border-amber-300 rounded-3xl px-5 py-4 flex flex-wrap justify-center max-w-xl">${icons}</div>`,
+                    answer: count,
+                    choices: buildNumericChoices(count, 1, 10)
+                };
+            }
+            if (sub === 2) {
+                const num = randInt(0, 10);
+                return {
+                    badge: 'Đọc và viết số',
+                    html: `<p class="text-xl sm:text-2xl font-bold text-slate-600 mb-3 text-center">Số <span class="text-rose-600 font-black text-3xl sm:text-4xl underline">“${NUMBER_WORDS_VI[num].toUpperCase()}”</span> được viết là số nào?</p>
+                           <div class="w-24 h-24 sm:w-28 sm:h-28 bg-amber-100 border-4 border-amber-400 rounded-3xl flex items-center justify-center text-5xl font-black text-amber-600">?</div>`,
+                    answer: num,
+                    choices: buildNumericChoices(num, 0, 10)
+                };
+            }
+            const target = randInt(1, 9);
+            const isAfter = Math.random() < 0.5;
+            const ans = isAfter ? target + 1 : target - 1;
+            return {
+                badge: isAfter ? 'Tìm số liền sau' : 'Tìm số liền trước',
+                html: `<p class="text-xl sm:text-3xl font-black text-slate-800 mb-4 text-center">Số đứng <span class="text-sky-600 underline">${isAfter ? 'liền sau' : 'liền trước'}</span> số <span class="text-rose-600">${target}</span> là số mấy?</p>
+                       <div class="flex items-center gap-4">
+                           ${isAfter ? `<div class="w-20 h-20 sm:w-24 sm:h-24 bg-emerald-500 text-white rounded-3xl flex items-center justify-center text-4xl sm:text-5xl font-black">${target}</div><span class="text-3xl font-black">➔</span><div class="w-20 h-20 sm:w-24 sm:h-24 bg-amber-100 border-4 border-amber-400 rounded-3xl flex items-center justify-center text-4xl font-black text-amber-600">?</div>`
+                                     : `<div class="w-20 h-20 sm:w-24 sm:h-24 bg-amber-100 border-4 border-amber-400 rounded-3xl flex items-center justify-center text-4xl font-black text-amber-600">?</div><span class="text-3xl font-black">➔</span><div class="w-20 h-20 sm:w-24 sm:h-24 bg-sky-500 text-white rounded-3xl flex items-center justify-center text-4xl sm:text-5xl font-black">${target}</div>`}
+                       </div>`,
+                answer: ans,
+                choices: buildNumericChoices(ans, 0, 10)
+            };
+        }
+
+        function createCompareQ() {
+            if (Math.random() < 0.5) {
+                const a = randInt(0, 10), b = Math.random() < 0.25 ? a : randInt(0, 10);
+                const ans = a > b ? '>' : (a < b ? '<' : '=');
+                return {
+                    badge: 'So sánh hai số',
+                    html: `<p class="text-lg sm:text-2xl font-bold text-slate-600 mb-4">Điền dấu thích hợp vào ô trống:</p>
+                           <div class="flex items-center gap-4 sm:gap-6">
+                               <div class="w-20 h-20 sm:w-28 sm:h-28 bg-sky-500 text-white rounded-3xl flex items-center justify-center text-5xl sm:text-6xl font-black shadow">${a}</div>
+                               <div class="w-20 h-20 sm:w-24 sm:h-24 bg-amber-100 border-4 border-amber-400 rounded-3xl flex items-center justify-center text-4xl sm:text-5xl font-black text-amber-600">?</div>
+                               <div class="w-20 h-20 sm:w-28 sm:h-28 bg-rose-500 text-white rounded-3xl flex items-center justify-center text-5xl sm:text-6xl font-black shadow">${b}</div>
+                           </div>`,
+                    answer: ans,
+                    choices: ['>', '<', '=', '≠']
+                };
+            }
+            const set = new Set();
+            while (set.size < 4) set.add(randInt(0, 10));
+            const nums = Array.from(set), findMax = Math.random() < 0.5;
+            const ans = findMax ? Math.max(...nums) : Math.min(...nums);
+            const boxes = nums.map(n => `<span class="w-16 h-16 sm:w-24 sm:h-24 bg-white border-4 border-sky-300 rounded-2xl flex items-center justify-center text-3xl sm:text-5xl font-black text-slate-800 shadow">${n}</span>`).join('');
+            return {
+                badge: findMax ? 'Tìm số lớn nhất' : 'Tìm số bé nhất',
+                html: `<p class="text-xl sm:text-3xl font-black text-slate-800 mb-4 text-center">Tìm số <span class="${findMax ? 'text-rose-600' : 'text-emerald-600'} underline">${findMax ? 'LỚN NHẤT' : 'BÉ NHẤT'}</span> trong các số sau:</p>
+                       <div class="flex items-center justify-center gap-3 sm:gap-5">${boxes}</div>`,
+                answer: ans,
+                choices: shuffleArray(nums)
+            };
+        }
+
+        function createCalc10Q() {
+            const sub = randInt(1, 3);
+            if (sub === 1) {
+                const isAdd = Math.random() < 0.5;
+                let a, b, ans;
+                if (isAdd) { ans = randInt(0, 10); a = randInt(0, ans); b = ans - a; }
+                else { a = randInt(0, 10); b = randInt(0, a); ans = a - b; }
+                return {
+                    badge: isAdd ? 'Phép cộng phạm vi 10' : 'Phép trừ phạm vi 10',
+                    html: `<div class="flex items-center justify-center gap-3 sm:gap-6">
+                               <span class="text-5xl sm:text-7xl font-black text-sky-600">${a}</span>
+                               <span class="text-5xl sm:text-7xl font-black text-amber-500">${isAdd ? '+' : '−'}</span>
+                               <span class="text-5xl sm:text-7xl font-black text-rose-500">${b}</span>
+                               <span class="text-5xl sm:text-7xl font-black text-slate-400">=</span>
+                               <div class="w-20 h-20 sm:w-28 sm:h-28 bg-amber-100 border-4 border-amber-400 rounded-3xl flex items-center justify-center text-5xl sm:text-6xl font-black text-amber-600">?</div>
+                           </div>`,
+                    answer: ans,
+                    choices: buildNumericChoices(ans, 0, 10)
+                };
+            }
+            if (sub === 2) {
+                const a = randInt(2, 7), op1 = Math.random() < 0.5 ? '+' : '-';
+                const b = op1 === '+' ? randInt(1, 10 - a) : randInt(1, a);
+                const mid = op1 === '+' ? a + b : a - b;
+                const op2 = mid <= 4 ? '+' : '-';
+                const c = op2 === '+' ? randInt(1, 10 - mid) : randInt(1, mid);
+                const ans = op2 === '+' ? mid + c : mid - c;
+                return {
+                    badge: 'Dãy phép tính liên tiếp',
+                    html: `<div class="flex items-center justify-center gap-2 sm:gap-4 flex-wrap">
+                               <span class="text-4xl sm:text-6xl font-black text-sky-600">${a}</span>
+                               <span class="text-4xl sm:text-6xl font-black text-amber-500">${op1}</span>
+                               <span class="text-4xl sm:text-6xl font-black text-emerald-600">${b}</span>
+                               <span class="text-4xl sm:text-6xl font-black text-purple-600">${op2}</span>
+                               <span class="text-4xl sm:text-6xl font-black text-rose-500">${c}</span>
+                               <span class="text-4xl sm:text-6xl font-black text-slate-400">=</span>
+                               <div class="w-16 h-16 sm:w-24 sm:h-24 bg-amber-100 border-4 border-amber-400 rounded-3xl flex items-center justify-center text-4xl sm:text-5xl font-black text-amber-600">?</div>
+                           </div>`,
+                    answer: ans,
+                    choices: buildNumericChoices(ans, 0, 10)
+                };
+            }
+            const c = randInt(3, 10), a = randInt(1, c - 1), ans = c - a;
+            return {
+                badge: 'Tìm số còn thiếu',
+                html: `<div class="flex items-center justify-center gap-3 sm:gap-6">
+                           <span class="text-5xl sm:text-7xl font-black text-sky-600">${a}</span>
+                           <span class="text-5xl sm:text-7xl font-black text-amber-500">+</span>
+                           <div class="w-20 h-20 sm:w-28 sm:h-28 bg-amber-100 border-4 border-amber-400 rounded-3xl flex items-center justify-center text-5xl sm:text-6xl font-black text-amber-600">?</div>
+                           <span class="text-5xl sm:text-7xl font-black text-slate-400">=</span>
+                           <span class="text-5xl sm:text-7xl font-black text-emerald-600">${c}</span>
+                       </div>`,
+                answer: ans,
+                choices: buildNumericChoices(ans, 0, 10)
+            };
+        }
+
+        function createWordQ() {
+            if (Math.random() < 0.5) {
+                const a = randInt(2, 6), b = randInt(1, 10 - a), ans = a + b;
+                return {
+                    badge: 'Toán có lời văn',
+                    html: `<div class="max-w-2xl text-center">
+                               <p class="text-lg sm:text-2xl font-extrabold text-slate-800 leading-relaxed mb-3">
+                                   Trên cành cây có <b>${a}</b> chú chim, có thêm <b>${b}</b> chú chim bay tới.<br/>Hỏi trên cành có tất cả bao nhiêu chú chim?
+                               </p>
+                               <div class="inline-block bg-amber-50 border-2 border-amber-200 rounded-2xl px-4 py-2 text-2xl sm:text-3xl">
+                                   ${'🐦'.repeat(a)} <span class="mx-2 text-sky-600 font-black">+</span> ${'🐦'.repeat(b)}
+                               </div>
+                           </div>`,
+                    answer: ans,
+                    choices: buildNumericChoices(ans, 1, 10)
+                };
+            }
+            const a = randInt(4, 10), b = randInt(1, a - 1), ans = a - b;
+            return {
+                badge: 'Toán có lời văn',
+                html: `<div class="max-w-2xl text-center">
+                           <p class="text-lg sm:text-2xl font-extrabold text-slate-800 leading-relaxed mb-3">
+                               Trong đĩa có <b>${a}</b> chiếc bánh quy, bé ăn hết <b>${b}</b> chiếc bánh.<br/>Hỏi trong đĩa còn lại bao nhiêu chiếc bánh?
+                           </p>
+                           <div class="inline-block bg-amber-50 border-2 border-amber-200 rounded-2xl px-4 py-2 text-2xl sm:text-3xl">
+                               ${'🍪'.repeat(a - b)}${'❌'.repeat(b)}
+                           </div>
+                       </div>`,
+                answer: ans,
+                choices: buildNumericChoices(ans, 0, 10)
+            };
+        }
+
+        function createGeometryQ() {
+            const items = [
+                {
+                    q: 'Đây là hình gì?', ans: 'Hình tròn', choices: ['Hình tròn', 'Hình vuông', 'Hình tam giác', 'Hình chữ nhật'],
+                    svg: `<circle cx="180" cy="100" r="65" fill="#FDE047" stroke="#1E293B" stroke-width="4" />`
+                },
+                {
+                    q: 'Hình có 4 cạnh bằng nhau là hình gì?', ans: 'Hình vuông', choices: ['Hình vuông', 'Hình chữ nhật', 'Hình tam giác', 'Hình tròn'],
+                    svg: `<rect x="115" y="35" width="130" height="130" fill="#93C5FD" stroke="#1E293B" stroke-width="4" />`
+                },
+                {
+                    q: 'Hình có 3 cạnh và 3 đỉnh nhọn là hình gì?', ans: 'Hình tam giác', choices: ['Hình tam giác', 'Hình vuông', 'Hình tròn', 'Hình chữ nhật'],
+                    svg: `<polygon points="180,30 95,170 265,170" fill="#FCA5A5" stroke="#1E293B" stroke-width="4" />`
+                },
+                {
+                    q: 'Có bao nhiêu hình tam giác trong hình vẽ sau?', ans: 3, choices: [2, 3, 4, 1],
+                    svg: `<polygon points="85,170 180,30 180,170" fill="#FECDD3" stroke="#1E293B" stroke-width="3.5" />
+                          <polygon points="180,170 180,30 275,170" fill="#BAE6FD" stroke="#1E293B" stroke-width="3.5" />`
+                },
+                {
+                    q: 'Có bao nhiêu hình vuông trong hình vẽ sau?', ans: 5, choices: [4, 5, 6, 2],
+                    svg: `<rect x="110" y="30" width="70" height="70" fill="#FECDD3" stroke="#1E293B" stroke-width="3.5" />
+                          <rect x="180" y="30" width="70" height="70" fill="#FDE68A" stroke="#1E293B" stroke-width="3.5" />
+                          <rect x="110" y="100" width="70" height="70" fill="#A7F3D0" stroke="#1E293B" stroke-width="3.5" />
+                          <rect x="180" y="100" width="70" height="70" fill="#BAE6FD" stroke="#1E293B" stroke-width="3.5" />`
+                }
+            ];
+            const pick = items[randInt(0, items.length - 1)];
+            return {
+                badge: 'Hình học trực quan',
+                html: `<p class="text-xl sm:text-2xl font-black text-slate-800 mb-3 text-center">${pick.q}</p>
+                       <div class="w-full max-w-xs bg-slate-50 rounded-2xl border-2 border-purple-200 p-2">
+                           <svg viewBox="0 0 360 200" class="w-full h-36 sm:h-40">${pick.svg}</svg>
+                       </div>`,
+                answer: pick.ans,
+                choices: shuffleArray(pick.choices)
+            };
+        }
+
+        function createLogicQ() {
+            const subType = randInt(1, 6);
+            const [itemA, itemB, itemC] = shuffleArray(SUBSTITUTION_ITEMS).slice(0, 3);
+
+            if (subType === 1) {
+                const valA = randInt(1, 4);
+                const valB = randInt(2, 10 - valA);
+                const valC = randInt(0, valB);
+                const sumAA = valA + valA;
+                const sumAB = valA + valB;
+                const diffBC = valB - valC;
+                return {
+                    badge: 'Toán tư duy: Thay thế hình ảnh (Dạng 1)',
+                    html: `<div class="flex flex-col sm:flex-row items-center justify-center gap-5 bg-indigo-50/70 border-2 border-indigo-200 rounded-3xl px-6 py-4">
+                               <div class="flex flex-col gap-2 text-2xl sm:text-3xl font-black text-slate-800">
+                                   <div>${itemA.emoji} + ${itemA.emoji} = <span class="text-rose-600">${sumAA}</span></div>
+                                   <div>${itemA.emoji} + ${itemB.emoji} = <span class="text-emerald-600">${sumAB}</span></div>
+                                   <div>${itemB.emoji} − ${itemC.emoji} = <span class="text-indigo-600">${diffBC}</span></div>
+                               </div>
+                               <div class="bg-amber-100 border-4 border-dashed border-amber-400 rounded-3xl px-6 py-4 text-center">
+                                   <div class="text-xs font-black text-amber-800 mb-1">Tìm giá trị của ${itemC.name}:</div>
+                                   <div class="text-3xl sm:text-4xl font-black text-amber-700">${itemC.emoji} = ?</div>
+                               </div>
+                           </div>`,
+                    explanation: `
+                        <div>• <b>Bước 1:</b> Từ dòng 1 có ${itemA.emoji} + ${itemA.emoji} = ${sumAA}, suy ra <b>${itemA.emoji} = ${valA}</b> (vì ${valA} + ${valA} = ${sumAA}).</div>
+                        <div>• <b>Bước 2:</b> Thế ${itemA.emoji} = ${valA} vào dòng 2: ${valA} + ${itemB.emoji} = ${sumAB} ➔ <b>${itemB.emoji} = ${sumAB} − ${valA} = ${valB}</b>.</div>
+                        <div>• <b>Bước 3:</b> Thế ${itemB.emoji} = ${valB} vào dòng 3: ${valB} − ${itemC.emoji} = ${diffBC} ➔ <b>${itemC.emoji} = ${valB} − ${diffBC} = ${valC}</b>.</div>
+                    `,
+                    answer: valC,
+                    choices: buildNumericChoices(valC, 0, 10)
+                };
+            }
+
+            if (subType === 2) {
+                const valA = randInt(1, 4);
+                const valB = randInt(1, 5);
+                const valC = randInt(1, Math.min(5, 10 - Math.max(valA, valB)));
+                const targetPick = randInt(1, 3);
+                const targetItem = targetPick === 1 ? itemA : (targetPick === 2 ? itemB : itemC);
+                const targetAns = targetPick === 1 ? valA : (targetPick === 2 ? valB : valC);
+                const sumAB = valA + valB;
+                const sumBC = valB + valC;
+                const sumAC = valA + valC;
+
+                return {
+                    badge: 'Toán tư duy: Thay thế 3 ẩn (Dạng 2)',
+                    html: `<div class="flex flex-col sm:flex-row items-center justify-center gap-5 bg-purple-50/70 border-2 border-purple-200 rounded-3xl px-6 py-4">
+                               <div class="flex flex-col gap-2 text-2xl sm:text-3xl font-black text-slate-800">
+                                   <div>${itemA.emoji} + ${itemB.emoji} = <span class="text-purple-600">${sumAB}</span></div>
+                                   <div>${itemB.emoji} + ${itemC.emoji} = <span class="text-emerald-600">${sumBC}</span></div>
+                                   <div>${itemA.emoji} + ${itemC.emoji} = <span class="text-rose-600">${sumAC}</span></div>
+                               </div>
+                               <div class="bg-amber-100 border-4 border-dashed border-amber-400 rounded-3xl px-6 py-4 text-center">
+                                   <div class="text-xs font-black text-amber-800 mb-1">Tìm giá trị của ${targetItem.name}:</div>
+                                   <div class="text-3xl sm:text-4xl font-black text-amber-700">${targetItem.emoji} = ?</div>
+                               </div>
+                           </div>`,
+                    explanation: `
+                        <div>• <b>Bước 1:</b> Thử chọn giá trị phù hợp từ dòng 1 (${itemA.emoji} + ${itemB.emoji} = ${sumAB}): ta có <b>${itemA.emoji} = ${valA}</b> và <b>${itemB.emoji} = ${valB}</b>.</div>
+                        <div>• <b>Bước 2:</b> Thế ${itemB.emoji} = ${valB} vào dòng 2: ${valB} + ${itemC.emoji} = ${sumBC} ➔ <b>${itemC.emoji} = ${valC}</b>.</div>
+                        <div>• <b>Bước 3:</b> Kiểm tra lại dòng 3: ${itemA.emoji} + ${itemC.emoji} = ${valA} + ${valC} = ${sumAC} (Đúng!). Vậy <b>${targetItem.emoji} = ${targetAns}</b>.</div>
+                    `,
+                    answer: targetAns,
+                    choices: buildNumericChoices(targetAns, 0, 10)
+                };
+            }
+
+            if (subType === 3) {
+                const valC = randInt(1, 3);
+                const valA = randInt(valC + 1, 5);
+                const valB = randInt(1, 10 - valA - valC);
+                const totalAns = valA + valB + valC;
+                const sumAB = valA + valB;
+                const diffAC = valA - valC;
+                const sumBC = valB + valC;
+
+                return {
+                    badge: 'Toán tư duy: Cộng trừ & Thay thế',
+                    html: `<div class="flex flex-col sm:flex-row items-center justify-center gap-5 bg-sky-50/80 border-2 border-sky-200 rounded-3xl px-6 py-4">
+                               <div class="flex flex-col gap-2 text-2xl sm:text-3xl font-black text-slate-800">
+                                   <div>${itemA.emoji} + ${itemB.emoji} = <span class="text-sky-600">${sumAB}</span></div>
+                                   <div>${itemA.emoji} − ${itemC.emoji} = <span class="text-rose-600">${diffAC}</span></div>
+                                   <div>${itemB.emoji} + ${itemC.emoji} = <span class="text-emerald-600">${sumBC}</span></div>
+                               </div>
+                               <div class="bg-amber-100 border-4 border-dashed border-amber-400 rounded-3xl px-5 py-4 text-center">
+                                   <div class="text-xs font-black text-amber-800 mb-1">Tính tổng 3 hình sau:</div>
+                                   <div class="text-2xl sm:text-3xl font-black text-amber-700">${itemA.emoji} + ${itemB.emoji} + ${itemC.emoji} = ?</div>
+                               </div>
+                           </div>`,
+                    explanation: `
+                        <div>• <b>Bước 1:</b> Nhìn dòng 1 ta đã có sẵn <b>${itemA.emoji} + ${itemB.emoji} = ${sumAB}</b>.</div>
+                        <div>• <b>Bước 2:</b> Tìm giá trị của ${itemC.emoji}: từ các phép tính ta tìm được <b>${itemA.emoji} = ${valA}</b>, <b>${itemB.emoji} = ${valB}</b>, và <b>${itemC.emoji} = ${valC}</b>.</div>
+                        <div>• <b>Bước 3:</b> Cộng cả 3 hình: ${sumAB} + ${valC} = <b>${totalAns}</b>.</div>
+                    `,
+                    answer: totalAns,
+                    choices: buildNumericChoices(totalAns, 1, 10)
+                };
+            }
+
+            if (subType === 4) {
+                const patterns = [
+                    { seq: [1, 3, 5, '?', 9], ans: 7, rule: 'Mỗi số đứng sau bằng số đứng trước <b>cộng thêm 2</b> (1 + 2 = 3, 3 + 2 = 5, <b>5 + 2 = 7</b>, 7 + 2 = 9).' },
+                    { seq: [2, 4, 6, '?', 10], ans: 8, rule: 'Dãy các số chẵn tăng dần, mỗi bước <b>cộng thêm 2</b> (2, 4, 6, <b>6 + 2 = 8</b>, 10).' },
+                    { seq: [10, 8, 6, '?', 2], ans: 4, rule: 'Dãy số đếm lùi, mỗi bước <b>trừ đi 2</b> (10 − 2 = 8, 8 − 2 = 6, <b>6 − 2 = 4</b>, 4 − 2 = 2).' },
+                    { seq: [1, 2, 4, 7, '?'], ans: 10, rule: 'Khoảng cách giữa các số tăng dần (+1, +2, +3): 1+1=2, 2+2=4, 4+3=7, nên số cuối là <b>7 + 3 = 10</b>.' },
+                    { seq: [9, 7, 5, 3, '?'], ans: 1, rule: 'Dãy các số lẻ giảm dần, mỗi bước <b>trừ đi 2</b> (9, 7, 5, 3, <b>3 − 2 = 1</b>).' },
+                    { seq: [0, 3, 6, '?'], ans: 9, rule: 'Mỗi bước <b>cộng thêm 3</b> (0 + 3 = 3, 3 + 3 = 6, <b>6 + 3 = 9</b>).' }
+                ];
+                const p = patterns[randInt(0, patterns.length - 1)];
+                const boxes = p.seq.map(v => v === '?'
+                    ? `<div class="w-14 h-14 sm:w-20 sm:h-20 bg-amber-100 border-4 border-amber-400 rounded-2xl flex items-center justify-center text-3xl sm:text-4xl font-black text-amber-600">?</div>`
+                    : `<div class="w-14 h-14 sm:w-20 sm:h-20 bg-indigo-500 text-white rounded-2xl flex items-center justify-center text-3xl sm:text-4xl font-black">${v}</div>`
+                ).join('<span class="text-xl font-black text-slate-400">➔</span>');
+                return {
+                    badge: 'Toán tư duy: Dãy số quy luật',
+                    html: `<p class="text-xl sm:text-2xl font-black text-slate-800 mb-4 text-center">Tìm số còn thiếu trong dãy số (phạm vi 10):</p>
+                           <div class="flex items-center justify-center gap-2 flex-wrap">${boxes}</div>`,
+                    explanation: `<div>• <b>Quy luật dãy số:</b> ${p.rule}</div>`,
+                    answer: p.ans,
+                    choices: buildNumericChoices(p.ans, 0, 10)
+                };
+            }
+
+            if (subType === 5) {
+                const isMore = Math.random() < 0.5;
+                if (isMore) {
+                    const lan = randInt(2, 6);
+                    const diff = randInt(1, 10 - lan);
+                    const ans = lan + diff;
+                    return {
+                        badge: 'Toán tư duy: Bài toán Nhiều hơn',
+                        html: `<div class="max-w-xl text-center bg-indigo-50/70 border-2 border-indigo-200 rounded-3xl p-5">
+                                   <p class="text-lg sm:text-2xl font-extrabold text-slate-800 leading-relaxed">
+                                       Bạn Lan có <b>${lan}</b> bông hoa 🌸.<br/>
+                                       Bạn Mai có <span class="text-rose-600 font-black underline">nhiều hơn</span> bạn Lan <b>${diff}</b> bông hoa.<br/>
+                                       Hỏi bạn Mai có mấy bông hoa?
+                                   </p>
+                               </div>`,
+                        explanation: `
+                            <div>• Bạn Mai có <b>nhiều hơn</b> bạn Lan nên ta thực hiện <b>phép cộng</b>.</div>
+                            <div>• Số bông hoa của bạn Mai là: <b>${lan} + ${diff} = ${ans}</b> (bông hoa).</div>
+                        `,
+                        answer: ans,
+                        choices: buildNumericChoices(ans, 1, 10)
+                    };
+                }
+                const nam = randInt(4, 10);
+                const diff = randInt(1, nam - 1);
+                const ans = nam - diff;
+                return {
+                    badge: 'Toán tư duy: Bài toán Ít hơn',
+                    html: `<div class="max-w-xl text-center bg-indigo-50/70 border-2 border-indigo-200 rounded-3xl p-5">
+                               <p class="text-lg sm:text-2xl font-extrabold text-slate-800 leading-relaxed">
+                                   Bạn Nam có <b>${nam}</b> viên bi 🔮.<br/>
+                                   Bạn Bình có <span class="text-sky-600 font-black underline">ít hơn</span> bạn Nam <b>${diff}</b> viên bi.<br/>
+                                   Hỏi bạn Bình có mấy viên bi?
+                               </p>
+                           </div>`,
+                    explanation: `
+                        <div>• Bạn Bình có <b>ít hơn</b> bạn Nam nên ta thực hiện <b>phép trừ</b>.</div>
+                        <div>• Số viên bi của bạn Bình là: <b>${nam} − ${diff} = ${ans}</b> (viên bi).</div>
+                    `,
+                    answer: ans,
+                    choices: buildNumericChoices(ans, 0, 10)
+                };
+            }
+
+            const target = randInt(1, 9);
+            return {
+                badge: 'Toán tư duy: Tìm số bí mật',
+                html: `<div class="max-w-xl text-center bg-amber-50 border-3 border-amber-300 rounded-3xl p-5">
+                           <p class="text-lg sm:text-2xl font-extrabold text-slate-800 leading-relaxed">
+                               Tôi là một số tự nhiên.<br/>
+                               Tôi <span class="text-emerald-600 font-black">lớn hơn ${target - 1}</span> và <span class="text-rose-600 font-black">bé hơn ${target + 1}</span>.<br/>
+                               Đố bé biết tôi là số mấy?
+                           </p>
+                       </div>`,
+                explanation: `
+                    <div>• Trong dãy số tự nhiên liên tiếp: <b>${target - 1} ➔ ${target} ➔ ${target + 1}</b>.</div>
+                    <div>• Số tự nhiên duy nhất vừa lớn hơn ${target - 1} vừa bé hơn ${target + 1} chính là số <b>${target}</b>.</div>
+                `,
+                answer: target,
+                choices: buildNumericChoices(target, 0, 10)
+            };
+        }
+
+        function generateBattleQuestion() {
+            const topics = ['counting', 'compare', 'calc10', 'word', 'geometry', 'logic'];
+            let q = null;
+            for (let i = 0; i < 30; i++) {
+                const chosen = battleState.topic === 'mixed'
+                    ? topics[randInt(0, topics.length - 1)]
+                    : battleState.topic;
+
+                if (chosen === 'counting') q = createCountingQ();
+                else if (chosen === 'compare') q = createCompareQ();
+                else if (chosen === 'calc10') q = createCalc10Q();
+                else if (chosen === 'word') q = createWordQ();
+                else if (chosen === 'geometry') q = createGeometryQ();
+                else q = createLogicQ();
+
+                const sig = `${chosen}|${q.badge}|${q.html.replace(/<[^>]+>/g, '')}|${q.answer}`;
+                if (!battleState.seenSignatures.includes(sig)) {
+                    battleState.seenSignatures.push(sig);
+                    break;
+                }
+            }
+            battleState.currentQuestion = q;
+        }
+
+        function stopBossTimers() {
+            if (battleState.bossTimerId) {
+                clearTimeout(battleState.bossTimerId);
+                battleState.bossTimerId = null;
+            }
+            if (battleState.bossProgressTimerId) {
+                clearInterval(battleState.bossProgressTimerId);
+                battleState.bossProgressTimerId = null;
+            }
+        }
+
+        function startBattleMatch() {
+            battleState.mode = 'local';
+            destroyP2pConnections();
+            stopBossTimers();
+
+            const p1Name = battleState.myProfile.name.trim();
+            if (!p1Name) {
+                goToWizardStep(2);
+                return;
+            }
+
+            const bossCfg = BOSS_LEVELS[battleState.bossDifficulty] || BOSS_LEVELS.medium;
+            battleState.p1 = {
+                name: p1Name,
+                avatarType: battleState.myProfile.avatarType,
+                avatarData: battleState.myProfile.avatarData,
+                score: 0,
+                lockedThisRound: false
+            };
+
+            battleState.p2 = {
+                name: bossCfg.name,
+                avatarType: 'emoji',
+                avatarData: bossCfg.emoji,
+                score: 0,
+                lockedThisRound: false
+            };
+
+            battleState.topic = document.getElementById('topicSelect').value;
+            battleState.totalRounds = parseInt(document.getElementById('totalRoundsSelect').value, 10) || 10;
+            battleState.currentRound = 1;
+            battleState.seenSignatures = [];
+
+            savePlayersPreset();
+            initAudio();
+            if (battleState.bgmEnabled) startBGM();
+            playCorrectSound();
+
+            document.getElementById('micToggleBtn').classList.add('hidden');
+            document.getElementById('camToggleBtn').classList.add('hidden');
+
+            const wrapper = document.getElementById('padsWrapperGrid');
+            wrapper.className = 'w-full max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4';
+            document.getElementById('p1PadContainer').classList.remove('hidden');
+            document.getElementById('p2PadContainer').classList.add('hidden');
+            const bossBox = document.getElementById('bossStatusContainer');
+            bossBox.classList.remove('hidden');
+            bossBox.classList.add('flex');
+
+            document.getElementById('bossCardAvatar').textContent = bossCfg.emoji;
+            document.getElementById('bossCardName').textContent = bossCfg.name;
+
+            document.getElementById('hudP1Name').textContent = battleState.p1.name;
+            document.getElementById('hudP2Name').textContent = battleState.p2.name;
+            document.getElementById('padP1Name').textContent = battleState.p1.name;
+            document.getElementById('hudRoundTotal').textContent = battleState.totalRounds;
+
+            renderAvatarIntoElement(document.getElementById('hudP1Avatar'), battleState.p1);
+            renderAvatarIntoElement(document.getElementById('hudP2Avatar'), battleState.p2);
+            renderAvatarIntoElement(document.getElementById('padP1Avatar'), battleState.p1);
+
+            document.getElementById('setupScreen').classList.add('hidden');
+            const battleScreen = document.getElementById('battleScreen');
+            battleScreen.classList.remove('hidden');
+            battleScreen.classList.add('flex');
+
+            loadRound(1);
+        }
+
+        function scheduleBossMoveForRound() {
+            stopBossTimers();
+            if (battleState.mode !== 'local') return;
+
+            const bossCfg = BOSS_LEVELS[battleState.bossDifficulty] || BOSS_LEVELS.medium;
+            const scoreDiff = battleState.p2.score - battleState.p1.score;
+
+            let adaptiveOffset = 0;
+            let quote = '“Tớ đang tính nhẩm đây, bé nhanh tay lên nhé!”';
+            if (scoreDiff >= 2) {
+                adaptiveOffset = 2.6;
+                quote = '“Câu này hơi hóc búa, tớ phải nghĩ kỹ đã... Bé vượt lên đi!”';
+            } else if (scoreDiff <= -2) {
+                adaptiveOffset = -1.2;
+                quote = `“${battleState.p1.name} siêu quá! Tớ phải tăng tốc mới theo kịp!”`;
+            }
+
+            const rawSec = randInt(bossCfg.minSec, bossCfg.maxSec) + adaptiveOffset;
+            const thinkDurationMs = Math.max(3500, Math.round(rawSec * 1000));
+            const willAnswerCorrectly = Math.random() < bossCfg.accuracy;
+
+            document.getElementById('bossCardQuote').textContent = quote;
+            document.getElementById('bossTimerHintBadge').textContent = '🤖 Đang suy nghĩ...';
+            document.getElementById('bossProgressBar').style.width = '0%';
+            document.getElementById('bossProgressPct').textContent = '0%';
+
+            const startTs = Date.now();
+            battleState.bossProgressTimerId = setInterval(() => {
+                if (battleState.roundResolved) {
+                    stopBossTimers();
+                    return;
+                }
+                const elapsed = Date.now() - startTs;
+                const pct = Math.min(99, Math.round((elapsed / thinkDurationMs) * 100));
+                document.getElementById('bossProgressBar').style.width = `${pct}%`;
+                document.getElementById('bossProgressPct').textContent = `${pct}%`;
+            }, 120);
+
+            battleState.bossTimerId = setTimeout(() => {
+                stopBossTimers();
+                if (battleState.roundResolved || battleState.p2.lockedThisRound) return;
+
+                document.getElementById('bossProgressBar').style.width = '100%';
+                document.getElementById('bossProgressPct').textContent = '100%';
+
+                if (willAnswerCorrectly) {
+                    stopQuestionTimer();
+                    battleState.roundResolved = true;
+                    battleState.p2.score += 1;
+                    updateHudScores();
+                    playWrongSound();
+
+                    document.getElementById('hudP2Status').textContent = '+1 điểm 🤖';
+                    document.getElementById('bossTimerHintBadge').textContent = '⚡ Đã chốt đáp án!';
+                    document.getElementById('bossCardQuote').textContent = `“Tớ giải xong rồi! Câu sau ${battleState.p1.name} bấm nhanh hơn tớ nha!”`;
+                    document.querySelectorAll('#p1ChoicesGrid button').forEach(b => b.disabled = true);
+
+                    setTimeout(() => {
+                        showRoundAnswerPage(2);
+                    }, 800);
+                } else {
+                    battleState.p2.lockedThisRound = true;
+                    document.getElementById('hudP2Status').textContent = 'Tính nhầm 😅';
+                    document.getElementById('bossTimerHintBadge').textContent = '😅 Trả lời nhầm!';
+                    document.getElementById('bossCardQuote').textContent = `“Ối, tớ tính nhầm mất rồi! Cơ hội ghi điểm cho ${battleState.p1.name} đây!”`;
+
+                    if (battleState.p1.lockedThisRound) {
+                        stopQuestionTimer();
+                        battleState.roundResolved = true;
+                        document.getElementById('battlePromptBanner').textContent = `💡 Đáp án đúng của câu này là: ${battleState.currentQuestion.answer}`;
+                        setTimeout(() => {
+                            showRoundAnswerPage(0);
+                        }, 900);
+                    }
+                }
+            }, thinkDurationMs);
+        }
+
+        function updateHudScores() {
+            document.getElementById('hudP1Score').textContent = battleState.p1.score;
+            document.getElementById('hudP2Score').textContent = battleState.p2.score;
+            document.getElementById('hudRoundCurrent').textContent = battleState.currentRound;
+        }
+
+        function loadRound(roundNumber) {
+            battleState.currentRound = roundNumber;
+            battleState.roundResolved = false;
+            battleState.p1.lockedThisRound = false;
+            battleState.p2.lockedThisRound = false;
+
+            generateBattleQuestion();
+            updateHudScores();
+            startQuestionTimer();
+
+            const q = battleState.currentQuestion;
+            document.getElementById('questionBadge').textContent = q.badge;
+            document.getElementById('questionStage').innerHTML = q.html;
+            document.getElementById('battlePromptBanner').textContent = battleState.mode === 'local'
+                ? `⚔️ Thi đấu với ${battleState.p2.name} — Bấm đúng trước để ghi điểm!`
+                : '⚡ Ai trả lời đúng trước sẽ ghi điểm cho đội mình!';
+
+            document.getElementById('hudP1Status').textContent = 'Đang thi...';
+            document.getElementById('hudP2Status').textContent = 'Đang thi...';
+            document.getElementById('padP1Feedback').textContent = 'Chọn đáp án của bé!';
+            document.getElementById('p1PadContainer').classList.remove('opacity-60');
+
+            renderPlayerChoiceButtons(1, q.choices);
+            if (battleState.mode === 'local') {
+                scheduleBossMoveForRound();
+            }
+        }
+
+        function renderPlayerChoiceButtons(playerNum, choices) {
+            const grid = document.getElementById(`p${playerNum}ChoicesGrid`);
+            if (!grid) return;
+            grid.innerHTML = '';
+
+            const letters = ['A', 'B', 'C', 'D'];
+            const baseColor = playerNum === 1
+                ? 'bg-purple-500 hover:bg-purple-600 border-purple-700'
+                : 'bg-rose-500 hover:bg-rose-600 border-rose-700';
+
+            choices.forEach((val, idx) => {
+                const btn = document.createElement('button');
+                btn.className = `btn-3d ${baseColor} border-b-4 text-white rounded-2xl py-3.5 px-4 flex items-center justify-start gap-2.5 shadow`;
+                btn.innerHTML = `
+                    <span class="bg-white/25 border border-white/40 px-2.5 py-0.5 rounded-xl text-sm sm:text-base font-black shrink-0">${letters[idx]}:</span>
+                    <span class="text-lg sm:text-2xl font-black flex-1 text-center">${val}</span>
+                `;
+                btn.onclick = () => handlePlayerAnswer(playerNum, val, btn);
+                grid.appendChild(btn);
+            });
+        }
+
+        function handlePlayerAnswer(playerNum, selectedVal, btnEl) {
+            if (battleState.roundResolved) return;
+
+            if (battleState.mode === 'online') {
+                if (battleState.mySlot === 1) {
+                    evaluateOnlineRoundAnswer(1, selectedVal);
+                } else {
+                    const p2 = battleState.p2;
+                    if (p2.lockedThisRound) return;
+                    if (selectedVal !== battleState.currentQuestion.answer) {
+                        p2.lockedThisRound = true;
+                        playWrongSound();
+                        btnEl.classList.add('animate-shake', 'opacity-40');
+                        document.querySelectorAll('#p2ChoicesGrid button').forEach(b => b.disabled = true);
+                        document.getElementById('p2PadContainer').classList.add('opacity-60');
+                        document.getElementById('padP2Feedback').textContent = '❌ Chưa đúng rồi! Chờ bạn kia trả lời...';
+                    } else {
+                        document.querySelectorAll('#p2ChoicesGrid button').forEach(b => b.disabled = true);
+                        document.getElementById('padP2Feedback').textContent = '⏳ Đang gửi đáp án...';
+                    }
+                    sendP2pPacket({ type: 'SUBMIT_ANSWER', slot: 2, answer: selectedVal });
+                }
+                return;
+            }
+
+            const player = playerNum === 1 ? battleState.p1 : battleState.p2;
+            const otherPlayer = playerNum === 1 ? battleState.p2 : battleState.p1;
+            if (player.lockedThisRound) return;
+
+            const q = battleState.currentQuestion;
+            const feedbackEl = document.getElementById(`padP${playerNum}Feedback`);
+            const hudStatusEl = document.getElementById(`hudP${playerNum}Status`);
+
+            if (selectedVal === q.answer) {
+                stopQuestionTimer();
+                stopBossTimers();
+                battleState.roundResolved = true;
+                player.score += 1;
+                updateHudScores();
+                playCorrectSound();
+                launchConfetti(85);
+
+                btnEl.classList.remove('bg-purple-500', 'bg-rose-500', 'hover:bg-purple-600', 'hover:bg-rose-600');
+                btnEl.classList.add('bg-emerald-500', 'border-emerald-700', 'ring-4', 'ring-amber-300', 'scale-105');
+
+                feedbackEl.textContent = `🎉 CHÍNH XÁC (${battleState.questionSeconds}s)! +1 ĐIỂM`;
+                feedbackEl.className = 'text-xs sm:text-sm font-black text-emerald-600';
+                hudStatusEl.textContent = '+1 điểm 🎉';
+
+                if (battleState.mode === 'local') {
+                    document.getElementById('bossTimerHintBadge').textContent = '👏 Thán phục bé!';
+                    document.getElementById('bossCardQuote').textContent = `“Oa! ${battleState.p1.name} giải chỉ mất ${battleState.questionSeconds} giây, siêu quá!”`;
+                }
+
+                document.querySelectorAll('#p1ChoicesGrid button, #p2ChoicesGrid button').forEach(b => b.disabled = true);
+
+                setTimeout(() => {
+                    showRoundAnswerPage(playerNum);
+                }, 750);
+            } else {
+                playWrongSound();
+                player.lockedThisRound = true;
+                btnEl.classList.add('animate-shake', 'opacity-40');
+                document.querySelectorAll(`#p${playerNum}ChoicesGrid button`).forEach(b => b.disabled = true);
+                document.getElementById(`p${playerNum}PadContainer`).classList.add('opacity-60');
+
+                feedbackEl.textContent = '❌ Chưa đúng rồi! Chờ lượt sau nhé';
+                feedbackEl.className = 'text-xs sm:text-sm font-black text-rose-600';
+                hudStatusEl.textContent = 'Chọn nhầm ❌';
+
+                if (otherPlayer.lockedThisRound) {
+                    stopQuestionTimer();
+                    stopBossTimers();
+                    battleState.roundResolved = true;
+                    document.getElementById('battlePromptBanner').textContent = `💡 Đáp án đúng của câu này là: ${q.answer}`;
+                    setTimeout(() => {
+                        showRoundAnswerPage(0);
+                    }, 850);
+                }
+            }
+        }
+
+        /* ===================================================================== */
+        /* QUY TRÌNH 3 TRANG SAU CÂU HỎI:                                        */
+        /* 1. TRANG ĐÁP ÁN ĐÚNG -> 2. TRANG TỔNG ĐIỂM -> 3. ĐẾM NGƯỢC 3 - 2 - 1  */
+        /* ===================================================================== */
+        function closeAllPostRoundModals() {
+            ['roundAnswerModal', 'roundSlideModal', 'countdownModal'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) {
+                    el.classList.add('hidden');
+                    el.classList.remove('flex');
+                }
+            });
+            if (battleState.countdownTimerId) {
+                clearInterval(battleState.countdownTimerId);
+                battleState.countdownTimerId = null;
+            }
+        }
+
+        // BƯỚC 1: HIỂN THỊ TRANG ĐÁP ÁN ĐÚNG
+        function showRoundAnswerPage(winnerNum) {
+            battleState.lastRoundWinner = winnerNum;
+            const curRound = battleState.currentRound;
+            const spentTimeStr = formatQuestionSeconds(battleState.questionSeconds);
+            const q = battleState.currentQuestion;
+
+            document.getElementById('answerPageHeaderBadge').textContent = `✅ ĐÁP ÁN CHÍNH XÁC CỦA CÂU ${curRound} (⏱️ ${spentTimeStr})`;
+            document.getElementById('answerPageCorrectValue').textContent = q ? q.answer : '';
+
+            if (winnerNum === 1) {
+                document.getElementById('answerPageStatusTitle').textContent = 'Tuyệt Vời! Đáp Án Chính Xác Là:';
+                document.getElementById('answerPageWinnerNote').textContent = `🎉 Bạn ${battleState.p1.name} đã chọn đúng trước và giành +1 điểm!`;
+            } else if (winnerNum === 2) {
+                document.getElementById('answerPageStatusTitle').textContent = 'Đáp Án Chính Xác Của Câu Này Là:';
+                document.getElementById('answerPageWinnerNote').textContent = `⚡ ${battleState.p2.name} đã chọn đúng trước và giành +1 điểm!`;
+            } else {
+                document.getElementById('answerPageStatusTitle').textContent = 'Đáp Án Chính Xác Của Câu Này Là:';
+                document.getElementById('answerPageWinnerNote').textContent = '💪 Chưa bên nào ghi điểm ở câu này, cùng xem đáp án để rút kinh nghiệm nhé!';
+            }
+
+            const expBox = document.getElementById('answerPageExplanationBox');
+            const expText = document.getElementById('answerPageExplanationText');
+            if (q && q.explanation) {
+                expText.innerHTML = q.explanation;
+                expBox.classList.remove('hidden');
+            } else {
+                expBox.classList.add('hidden');
+            }
+
+            const ansModal = document.getElementById('roundAnswerModal');
+            ansModal.classList.remove('hidden');
+            ansModal.classList.add('flex');
+        }
+
+        // BƯỚC 2: CHUYỂN TỪ TRANG ĐÁP ÁN SANG TRANG KẾT QUẢ TỔNG ĐIỂM
+        function goFromAnswerPageToScorePage() {
+            playClickSound();
+            const ansModal = document.getElementById('roundAnswerModal');
+            ansModal.classList.add('hidden');
+            ansModal.classList.remove('flex');
+            showRoundScoreSlide(battleState.lastRoundWinner);
+        }
+
+        function showRoundScoreSlide(winnerNum) {
+            const curRound = battleState.currentRound;
+            const totalRounds = battleState.totalRounds;
+            const isLastRound = curRound >= totalRounds;
+            const spentTimeStr = formatQuestionSeconds(battleState.questionSeconds);
+
+            renderAvatarIntoElement(document.getElementById('slideP1Avatar'), battleState.p1);
+            renderAvatarIntoElement(document.getElementById('slideP2Avatar'), battleState.p2);
+            document.getElementById('slideP1Name').textContent = battleState.p1.name;
+            document.getElementById('slideP2Name').textContent = battleState.p2.name;
+            document.getElementById('slideP1Score').textContent = battleState.p1.score;
+            document.getElementById('slideP2Score').textContent = battleState.p2.score;
+
+            const p1DeltaEl = document.getElementById('slideP1DeltaBadge');
+            const p2DeltaEl = document.getElementById('slideP2DeltaBadge');
+
+            if (winnerNum === 1) {
+                p1DeltaEl.textContent = `🎉 +1 điểm (⏱️ ${spentTimeStr})`;
+                p1DeltaEl.className = 'mt-2 text-xs font-black px-3 py-1 rounded-full bg-emerald-500 text-white';
+                p2DeltaEl.textContent = '+0 điểm câu này';
+                p2DeltaEl.className = 'mt-2 text-xs font-bold px-3 py-1 rounded-full bg-rose-200 text-rose-800';
+                document.getElementById('slideResultSubtitle').textContent = `Bạn ${battleState.p1.name} vừa ghi thêm +1 điểm ở Câu ${curRound}!`;
+            } else if (winnerNum === 2) {
+                p2DeltaEl.textContent = `🎉 +1 điểm (⏱️ ${spentTimeStr})`;
+                p2DeltaEl.className = 'mt-2 text-xs font-black px-3 py-1 rounded-full bg-emerald-500 text-white';
+                p1DeltaEl.textContent = '+0 điểm câu này';
+                p1DeltaEl.className = 'mt-2 text-xs font-bold px-3 py-1 rounded-full bg-purple-200 text-purple-800';
+                document.getElementById('slideResultSubtitle').textContent = `${battleState.p2.name} vừa ghi thêm +1 điểm ở Câu ${curRound}!`;
+            } else {
+                p1DeltaEl.textContent = '+0 điểm';
+                p2DeltaEl.textContent = '+0 điểm';
+                document.getElementById('slideResultSubtitle').textContent = `Tỉ số sau Câu ${curRound} vẫn đang giữ nguyên!`;
+            }
+
+            document.getElementById('slideP1Crown').classList.toggle('hidden', battleState.p1.score <= battleState.p2.score);
+            document.getElementById('slideP2Crown').classList.toggle('hidden', battleState.p2.score <= battleState.p1.score);
+
+            if (!isLastRound) {
+                const nextRound = curRound + 1;
+                document.getElementById('slideRoundHeaderBadge').textContent = `📊 KẾT QUẢ TỔNG ĐIỂM SAU CÂU ${curRound} / ${totalRounds}`;
+                if (battleState.mode === 'online' && battleState.mySlot === 2) {
+                    document.getElementById('slideNextBtnText').textContent = `Đang chờ Máy 1 bấm Tiếp Tục sang Câu ${nextRound}...`;
+                    document.getElementById('slideNextBtn').disabled = true;
+                } else {
+                    document.getElementById('slideNextBtnText').textContent = `Tiếp Tục Sang Câu ${nextRound}`;
+                    document.getElementById('slideNextBtn').disabled = false;
+                }
+            } else {
+                document.getElementById('slideRoundHeaderBadge').textContent = `🏁 HOÀN THÀNH CÂU CUỐI CÙNG (${curRound}/${totalRounds})`;
+                document.getElementById('slideNextBtnText').textContent = `Xem Kết Quả Chung Cuộc 🏆`;
+                document.getElementById('slideNextBtn').disabled = false;
+            }
+
+            const modal = document.getElementById('roundSlideModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        // BƯỚC 3: ĐẾM NGƯỢC 3 - 2 - 1 RỒI MỞ CÂU HỎI TIẾP THEO
+        function runCountdownThenAction(nextRoundNum, onDoneCallback) {
+            if (battleState.countdownTimerId) {
+                clearInterval(battleState.countdownTimerId);
+                battleState.countdownTimerId = null;
+            }
+
+            const cdModal = document.getElementById('countdownModal');
+            const cdNumEl = document.getElementById('countdownNumberDisplay');
+            const cdLabelEl = document.getElementById('countdownRoundLabel');
+
+            cdLabelEl.textContent = `🚀 CHUẨN BỊ SANG CÂU ${nextRoundNum} / ${battleState.totalRounds}`;
+            let count = 3;
+            cdNumEl.textContent = String(count);
+            playCountdownBeep(false);
+
+            cdModal.classList.remove('hidden');
+            cdModal.classList.add('flex');
+
+            battleState.countdownTimerId = setInterval(() => {
+                count -= 1;
+                if (count >= 1) {
+                    cdNumEl.textContent = String(count);
+                    cdNumEl.classList.remove('animate-countdown');
+                    void cdNumEl.offsetWidth;
+                    cdNumEl.classList.add('animate-countdown');
+                    playCountdownBeep(false);
+                } else {
+                    clearInterval(battleState.countdownTimerId);
+                    battleState.countdownTimerId = null;
+                    playCountdownBeep(true);
+                    cdModal.classList.add('hidden');
+                    cdModal.classList.remove('flex');
+                    if (typeof onDoneCallback === 'function') {
+                        onDoneCallback();
+                    }
+                }
+            }, 850);
+        }
+
+        function proceedToNextRound() {
+            playClickSound();
+            const slideModal = document.getElementById('roundSlideModal');
+
+            if (battleState.currentRound >= battleState.totalRounds) {
+                slideModal.classList.add('hidden');
+                slideModal.classList.remove('flex');
+                showFinalWinnerScreen();
+                return;
+            }
+
+            const nextRound = battleState.currentRound + 1;
+
+            if (battleState.mode === 'online') {
+                if (battleState.mySlot === 1) {
+                    slideModal.classList.add('hidden');
+                    slideModal.classList.remove('flex');
+                    sendP2pPacket({ type: 'START_COUNTDOWN', nextRound });
+                    runCountdownThenAction(nextRound, () => {
+                        broadcastNextP2pRound(nextRound);
+                    });
+                }
+                return;
+            }
+
+            slideModal.classList.add('hidden');
+            slideModal.classList.remove('flex');
+            runCountdownThenAction(nextRound, () => {
+                loadRound(nextRound);
+            });
+        }
+
+        function showFinalWinnerScreen() {
+            playCorrectSound();
+            launchConfetti(160);
+
+            const s1 = battleState.p1.score;
+            const s2 = battleState.p2.score;
+
+            renderAvatarIntoElement(document.getElementById('finalP1Avatar'), battleState.p1);
+            renderAvatarIntoElement(document.getElementById('finalP2Avatar'), battleState.p2);
+            document.getElementById('finalP1Name').textContent = battleState.p1.name;
+            document.getElementById('finalP2Name').textContent = battleState.p2.name;
+            document.getElementById('finalP1Score').textContent = s1;
+            document.getElementById('finalP2Score').textContent = s2;
+
+            const rematchBtn = document.getElementById('rematchBtn');
+            if (battleState.mode === 'online' && battleState.mySlot === 2) {
+                rematchBtn.classList.add('hidden');
+            } else {
+                rematchBtn.classList.remove('hidden');
+            }
+
+            if (s1 > s2) {
+                document.getElementById('finalWinnerTitle').textContent = `🏆 Chúc Mừng ${battleState.p1.name} Chiến Thắng!`;
+                document.getElementById('finalP1RankLabel').textContent = '🥇 Vô Địch Hạng 1';
+                document.getElementById('finalP2RankLabel').textContent = '🥈 Á Quân Hạng 2';
+            } else if (s2 > s1) {
+                document.getElementById('finalWinnerTitle').textContent = `🏆 ${battleState.p2.name} Chiến Thắng!`;
+                document.getElementById('finalP2RankLabel').textContent = '🥇 Vô Địch Hạng 1';
+                document.getElementById('finalP1RankLabel').textContent = '🥈 Á Quân Hạng 2';
+            } else {
+                document.getElementById('finalWinnerTitle').textContent = `🤝 Hai Bên Hòa Nhau Thật Xuất Sắc!`;
+                document.getElementById('finalP1RankLabel').textContent = '🥇 Đồng Hạng Nhất';
+                document.getElementById('finalP2RankLabel').textContent = '🥇 Đồng Hạng Nhất';
+            }
+
+            const modal = document.getElementById('finalWinnerModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function rematchSamePlayers() {
+            playClickSound();
+            document.getElementById('finalWinnerModal').classList.add('hidden');
+            document.getElementById('finalWinnerModal').classList.remove('flex');
+            battleState.p1.score = 0;
+            battleState.p2.score = 0;
+            if (battleState.mode === 'online' && battleState.mySlot === 1) {
+                broadcastNextP2pRound(1);
+            } else {
+                loadRound(1);
+            }
+        }
+
+        function returnToSetupScreen() {
+            playClickSound();
+            stopQuestionTimer();
+            stopBossTimers();
+            destroyP2pConnections();
+            closeAllPostRoundModals();
+            document.getElementById('finalWinnerModal').classList.add('hidden');
+            document.getElementById('finalWinnerModal').classList.remove('flex');
+            document.getElementById('battleScreen').classList.add('hidden');
+            document.getElementById('battleScreen').classList.remove('flex');
+            document.getElementById('setupScreen').classList.remove('hidden');
+            goToWizardStep(1);
+        }
+
+        document.getElementById('unifiedNameInput').addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') {
+                confirmStep2AndGoStep3();
+            }
+        });
+
+        window.onload = function () {
+            loadPlayersPreset();
+            selectBossDifficulty(battleState.bossDifficulty);
+            updateSoloStickerBadges();
+            goToWizardStep(1);
+        };
+    </script>
+</body>
+</html>
